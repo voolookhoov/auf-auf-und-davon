@@ -1,12 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <link rel="stylesheet"
- href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
   <meta name="theme-color" content="#17251f">
   <title>Auf auf und davon</title>
+
   <style>
     * { box-sizing: border-box; }
 
@@ -81,6 +85,16 @@
       margin-top: 12px;
     }
 
+    /* Regenradar-Karte */
+    .radar-map {
+      height: 260px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      z-index: 1;
+      background: #e8eeea;
+    }
+
     footer {
       text-align: center;
       color: #89938d;
@@ -100,81 +114,88 @@
     <div class="muted">Radebeul Ost · Auf geht's!</div>
   </header>
 
-<section class="card weather">
-  <h2>🌤️ Wetter heute</h2>
+  <!-- WETTER UND REGENRADAR -->
+  <section class="card weather">
+    <h2>🌤️ Wetter heute</h2>
 
-  <div class="temperature" id="temperature">– °C</div>
-  <div id="weather-description">Wetterdaten werden geladen ...</div>
+    <div class="temperature" id="temperature">– °C</div>
+    <div id="weather-description">Wetterdaten werden geladen ...</div>
 
-  <div class="item">
-    <span class="muted">Gefühlte Temperatur</span>
-    <strong id="feels-like">– °C</strong>
-  </div>
+    <div class="item">
+      <span class="muted">Gefühlte Temperatur</span>
+      <strong id="feels-like">– °C</strong>
+    </div>
 
-  <div class="item">
-    <span class="muted">Tageshöchstwert</span>
-    <strong id="max-temp">– °C</strong>
-  </div>
+    <div class="item">
+      <span class="muted">Tageshöchstwert</span>
+      <strong id="max-temp">– °C</strong>
+    </div>
 
-  <div class="item">
-    <span class="muted">Regenwahrscheinlichkeit</span>
-    <strong id="rain-chance">– %</strong>
-  </div>
+    <div class="item">
+      <span class="muted">Regenwahrscheinlichkeit</span>
+      <strong id="rain-chance">– %</strong>
+    </div>
 
-<div style="margin-top:20px">
-  <h2>🌧️ Regenradar Radebeul</h2>
-  <div id="radar-map" class="radar-map"></div>
-  <div class="muted" style="margin-top:8px">
-    Quelle: DWD · Radarbild kann zeitverzögert sein.
-  </div>
-</div>
-</section>
+    <div style="margin-top:20px">
+      <h2>🌧️ Regenradar Radebeul</h2>
+      <div id="radar-map" class="radar-map"></div>
+      <div class="muted" style="margin-top:8px">
+        Quelle: DWD · Radarbild kann zeitverzögert sein.
+      </div>
+    </div>
+  </section>
 
+  <!-- ABFAHRTEN -->
   <section class="card">
     <h2>🚉 Nächste Abfahrten</h2>
+
     <div class="item">
       <span>S1 · Richtung Dresden</span>
       <strong>–:–</strong>
     </div>
+
     <div class="item">
       <span>S1 · Richtung Meißen</span>
       <strong>–:–</strong>
     </div>
+
     <div class="muted">Echtzeit-Abfahrten folgen.</div>
   </section>
 
+  <!-- AUFZUGSTATUS -->
   <section class="card">
     <h2>♿ Aufzugstatus</h2>
     <div>Aktuellen Betriebsstatus prüfen</div>
+
     <a class="button" href="#" id="elevator">
       DB-Aufzugstatus öffnen ↗
     </a>
   </section>
 
+  <!-- SPOTIFY -->
   <section class="card">
     <h2>🎧 Musik für unterwegs</h2>
     <div>Deine Playlist für den Weg.</div>
+
     <a class="button"
        href="https://open.spotify.com/playlist/37i9dQZF1FbDXqTmoL09oW"
-       target="_blank">
+       target="_blank"
+       rel="noopener noreferrer">
       Spotify öffnen ↗
     </a>
   </section>
-.radar-map {
-  height: 260px;
-  width: 100%;
-  border-radius: 12px;
-  overflow: hidden;
-  z-index: 1;
-}
+
   <footer>
     AUF AUF UND DAVON · Version 1.0
   </footer>
 
 </main>
+
+<!-- LEAFLET -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
+  // REGENRADAR-KARTE
   const radarMap = L.map("radar-map").setView(
     [51.097, 13.681], 9
   );
@@ -196,9 +217,8 @@
       attribution: "© DWD"
     }
   ).addTo(radarMap);
-</script>
-<script>
-  // Aktuelles Datum
+
+  // DATUM
   document.getElementById("date").textContent =
     new Intl.DateTimeFormat("de-DE", {
       weekday: "long",
@@ -206,7 +226,7 @@
       month: "long"
     }).format(new Date());
 
-  // Wetterdaten von Open-Meteo
+  // WETTERDATEN
   async function loadWeather() {
     const url =
       "https://api.open-meteo.com/v1/forecast" +
@@ -243,7 +263,10 @@
 
     try {
       const response = await fetch(url);
-      if (!response.ok) throw new Error("Wetterdaten nicht verfügbar");
+
+      if (!response.ok) {
+        throw new Error("Wetterdaten nicht verfügbar");
+      }
 
       const data = await response.json();
 
@@ -273,5 +296,6 @@
   // Wetter alle 15 Minuten aktualisieren
   setInterval(loadWeather, 15 * 60 * 1000);
 </script>
+
 </body>
 </html>
