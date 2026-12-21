@@ -365,58 +365,101 @@
     return match ? Number(match[1]) : 0;
   }
 
-  function renderDepartures(trains) {
-    if (!trains.length) {
-      return '<div class="muted">Keine weiteren Abfahrten gefunden.</div>';
+  
+function renderDepartures(trains) {
+  // Nur zukünftige Abfahrten anzeigen
+  const now = Date.now();
+
+  const upcoming = trains
+    .filter(train => getDepartureTime(train) >= now - 60000)
+    .slice(0, 3);
+
+  if (!upcoming.length) {
+    return '<div class="muted">Keine weiteren Abfahrten gefunden.</div>';
+  }
+
+  return upcoming.map((train, index) => {
+    const actual = getDepartureTime(train);
+
+    const plannedMatch = train.ScheduledTime?.match(/\/Date\((\d+)/);
+    const planned = plannedMatch ? Number(plannedMatch[1]) : actual;
+
+    const delay = Math.round((actual - planned) / 60000);
+
+    const time = new Date(actual).toLocaleTimeString("de-DE", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    const cancelled =
+      train.CancelReasons?.length > 0 ||
+      train.State === "Cancelled";
+
+    const platform = train.Platform?.Name
+      ? "Gleis " + train.Platform.Name
+      : "Gleis nicht angegeben";
+
+    let detail = platform;
+
+    if (cancelled) {
+      detail += " · Ausfall";
+    } else if (delay > 0) {
+      detail += " · +" + delay + " Min.";
+    } else {
+      detail += " · Pünktlich";
     }
 
-    return trains.slice(0, 3).map(train => {
-      const actual = getDepartureTime(train);
-      const plannedMatch = train.ScheduledTime?.match(/\/Date\((\d+)/);
-      const planned = plannedMatch ? Number(plannedMatch[1]) : actual;
+    const isNext = index === 0 && !cancelled;
 
-      const delay = Math.round((actual - planned) / 60000);
-      const time = new Date(actual).toLocaleTimeString("de-DE", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+    return `
+      <div class="departure-row ${isNext ? "departure-next" : ""}"
+           data-departure-time="${actual}">
 
-      const cancelled =
-        train.CancelReasons?.length > 0 ||
-        train.State === "Cancelled";
+        <div>
+          ${isNext ? '<span class="departure-next-label">NÄCHSTE ABFAHRT</span>' : ''}
 
-      const platform = train.Platform?.Name
-        ? "Gleis " + train.Platform.Name
-        : "Gleis nicht angegeben";
+          <strong>${time} Uhr</strong>
 
-      let detail = platform;
-
-      if (cancelled) {
-        detail += " · Ausfall";
-      } else if (delay > 0) {
-        detail += " · +" + delay + " Min.";
-      } else {
-        detail += " · Pünktlich";
-      }
-
-      return `
-        <div class="departure-row">
-          <div>
-            <strong>${time} Uhr</strong>
-            <div class="departure-detail">
-              ${detail}
+          ${isNext ? `
+            <div class="departure-countdown"
+                 data-countdown="${actual}">
             </div>
-          </div>
-          <div class="departure-time ${
-            cancelled ? "departure-cancelled" :
-            delay > 0 ? "departure-delay" : ""
-          }">
-            ${cancelled ? "Ausfall" : delay > 0 ? "+" + delay + "′" : "✓"}
+          ` : ''}
+
+          <div class="departure-detail">
+            ${detail}
           </div>
         </div>
-      `;
-    }).join("");
-  }
+
+        <div class="departure-time ${
+          cancelled ? "departure-cancelled" :
+          delay > 0 ? "departure-delay" : ""
+        }">
+          ${cancelled ? "Ausfall" : delay > 0 ? "+" + delay + "′" : "✓"}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// Countdown lokal aktualisieren
+function updateDepartureCountdowns() {
+  document.querySelectorAll("[data-countdown]").forEach(element => {
+    const departureTime = Number(element.dataset.countdown);
+    const minutes = Math.ceil((departureTime - Date.now()) / 60000);
+
+    if (minutes <= 0) {
+      element.textContent = "Abfahrt jetzt";
+    } else if (minutes === 1) {
+      element.textContent = "Abfahrt in 1 Minute";
+    } else {
+      element.textContent = "Abfahrt in " + minutes + " Minuten";
+    }
+  });
+}
+
+updateDepartureCountdowns();
+setInterval(updateDepartureCountdowns, 15000);
 
   loadDepartures();
 
