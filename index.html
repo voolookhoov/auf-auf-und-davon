@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <meta name="theme-color" content="#17251f">
   <title>Auf auf und davon</title>
   <style>
@@ -119,9 +121,13 @@
     <strong id="rain-chance">– %</strong>
   </div>
 
-  <a class="button" href="https://www.dwd.de/DE/leistungen/radarbild_film/radarbild_film.html">
-    🌧️ Regenradar öffnen
-  </a>
+<div style="margin-top:20px">
+  <h2>🌧️ Regenradar Radebeul</h2>
+  <div id="radar-map" class="radar-map"></div>
+  <div class="muted" style="margin-top:8px">
+    Quelle: DWD · Radarbild kann zeitverzögert sein.
+  </div>
+</div>
 </section>
 
   <section class="card">
@@ -154,13 +160,43 @@
       Spotify öffnen ↗
     </a>
   </section>
-
+.radar-map {
+  height: 260px;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 1;
+}
   <footer>
     AUF AUF UND DAVON · Version 1.0
   </footer>
 
 </main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
+<script>
+  const radarMap = L.map("radar-map").setView(
+    [51.097, 13.681], 9
+  );
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      attribution: "© OpenStreetMap"
+    }
+  ).addTo(radarMap);
+
+  L.tileLayer.wms(
+    "https://maps.dwd.de/geoserver/dwd/wms",
+    {
+      layers: "dwd:Niederschlagsradar",
+      format: "image/png",
+      transparent: true,
+      version: "1.1.1",
+      attribution: "© DWD"
+    }
+  ).addTo(radarMap);
+</script>
 <script>
   // Aktuelles Datum
   document.getElementById("date").textContent =
