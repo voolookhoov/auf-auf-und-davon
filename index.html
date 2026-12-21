@@ -98,14 +98,31 @@
     <div class="muted">Radebeul Ost · Auf geht's!</div>
   </header>
 
-  <section class="card weather">
-    <h2>🌤️ Wetter heute</h2>
-    <div class="temperature">– °C</div>
-    <div>Wetterdaten werden bald integriert.</div>
-    <a class="button" href="#" id="radar">
-      🌧️ Regenradar öffnen
-    </a>
-  </section>
+<section class="card weather">
+  <h2>🌤️ Wetter heute</h2>
+
+  <div class="temperature" id="temperature">– °C</div>
+  <div id="weather-description">Wetterdaten werden geladen ...</div>
+
+  <div class="item">
+    <span class="muted">Gefühlte Temperatur</span>
+    <strong id="feels-like">– °C</strong>
+  </div>
+
+  <div class="item">
+    <span class="muted">Tageshöchstwert</span>
+    <strong id="max-temp">– °C</strong>
+  </div>
+
+  <div class="item">
+    <span class="muted">Regenwahrscheinlichkeit</span>
+    <strong id="rain-chance">– %</strong>
+  </div>
+
+  <a class="button" href="https://www.dwd.de/DE/leistungen/radarbild_film/radarbild_film.html">
+    🌧️ Regenradar öffnen
+  </a>
+</section>
 
   <section class="card">
     <h2>🚉 Nächste Abfahrten</h2>
@@ -145,12 +162,80 @@
 </main>
 
 <script>
+  // Aktuelles Datum
   document.getElementById("date").textContent =
     new Intl.DateTimeFormat("de-DE", {
       weekday: "long",
       day: "numeric",
       month: "long"
     }).format(new Date());
+
+  // Wetterdaten von Open-Meteo
+  async function loadWeather() {
+    const url =
+      "https://api.open-meteo.com/v1/forecast" +
+      "?latitude=51.097" +
+      "&longitude=13.681" +
+      "&current=temperature_2m,apparent_temperature,weather_code" +
+      "&daily=temperature_2m_max,precipitation_probability_max" +
+      "&timezone=Europe%2FBerlin" +
+      "&forecast_days=1";
+
+    const descriptions = {
+      0: "Sonnig",
+      1: "Überwiegend sonnig",
+      2: "Teilweise bewölkt",
+      3: "Bewölkt",
+      45: "Neblig",
+      48: "Nebel mit Reif",
+      51: "Leichter Nieselregen",
+      53: "Nieselregen",
+      55: "Starker Nieselregen",
+      61: "Leichter Regen",
+      63: "Regen",
+      65: "Starker Regen",
+      71: "Leichter Schneefall",
+      73: "Schneefall",
+      75: "Starker Schneefall",
+      80: "Regenschauer",
+      81: "Starke Regenschauer",
+      82: "Heftige Regenschauer",
+      95: "Gewitter",
+      96: "Gewitter mit Hagel",
+      99: "Starkes Gewitter"
+    };
+
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Wetterdaten nicht verfügbar");
+
+      const data = await response.json();
+
+      document.getElementById("temperature").textContent =
+        Math.round(data.current.temperature_2m) + " °C";
+
+      document.getElementById("weather-description").textContent =
+        descriptions[data.current.weather_code] || "Wetter aktuell";
+
+      document.getElementById("feels-like").textContent =
+        Math.round(data.current.apparent_temperature) + " °C";
+
+      document.getElementById("max-temp").textContent =
+        Math.round(data.daily.temperature_2m_max[0]) + " °C";
+
+      document.getElementById("rain-chance").textContent =
+        data.daily.precipitation_probability_max[0] + " %";
+
+    } catch (error) {
+      document.getElementById("weather-description").textContent =
+        "Wetterdaten momentan nicht verfügbar.";
+    }
+  }
+
+  loadWeather();
+
+  // Wetter alle 15 Minuten aktualisieren
+  setInterval(loadWeather, 15 * 60 * 1000);
 </script>
 </body>
 </html>
