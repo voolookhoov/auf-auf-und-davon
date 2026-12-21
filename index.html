@@ -138,7 +138,26 @@
 .departure-cancelled {
   color: #b43e3e;
 }
+/* Dezente Hervorhebung der nächsten Abfahrt */
+.departure-next {
+  background: #e8f2eb;
+  border-left: 3px solid #6c987b;
+  border-radius: 10px;
+  padding: 12px 10px;
+  margin: 4px -10px;
+}
 
+.departure-next .departure-time {
+  color: #286247;
+}
+
+.departure-countdown {
+  font-size: 12px;
+  color: #286247;
+  font-weight: bold;
+  margin-top: 3px;
+}
+  
     footer {
       text-align: center;
       color: #89938d;
@@ -416,8 +435,6 @@ function renderDepartures(trains) {
            data-departure-time="${actual}">
 
         <div>
-          ${isNext ? '<span class="departure-next-label">NÄCHSTE ABFAHRT</span>' : ''}
-
           <strong>${time} Uhr</strong>
 
           ${isNext ? `
