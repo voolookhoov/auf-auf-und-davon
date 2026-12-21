@@ -4,22 +4,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f4f0">
+
+  <title>Auf auf und davon</title>
 
   <link rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-  <meta name="theme-color" content="#17251f">
-  <title>Auf auf und davon</title>
-
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      padding: 24px 16px 40px;
-      background: #f3f5f2;
-      color: #202b25;
-      font-family: Arial, sans-serif;
+      padding: 22px 16px 36px;
+      background: #f4f4f0;
+      color: #252a26;
+      font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
 
     main {
@@ -27,185 +33,225 @@
       margin: auto;
     }
 
-    header { margin: 12px 0 24px; }
-
-    .eyebrow {
-      color: #718078;
-      font-size: 12px;
-      letter-spacing: 2px;
-      font-weight: bold;
+    header {
+      margin: 12px 0 25px;
     }
 
-    h1 { font-size: 32px; margin: 8px 0; }
-    h2 { font-size: 17px; margin: 0 0 14px; }
+    .eyebrow {
+      color: #777e77;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+    }
 
-    .date { color: #718078; font-size: 14px; }
+    h1 {
+      font-size: 29px;
+      line-height: 1.2;
+      letter-spacing: -0.8px;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+
+    h2 {
+      font-size: 16px;
+      line-height: 1.35;
+      letter-spacing: -0.2px;
+      font-weight: 650;
+      margin: 0 0 14px;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .date {
+      color: #777e77;
+      font-size: 13px;
+    }
 
     .card {
-      background: white;
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 3px 14px #17251f0b;
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 13px;
+      box-shadow: 0 2px 8px rgba(30, 40, 32, 0.045);
     }
 
     .weather {
-      background: #e4eee8;
+      background: #edf2ed;
     }
 
     .temperature {
-      font-size: 42px;
-      font-weight: bold;
-      margin: 10px 0;
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      margin: 8px 0;
     }
 
-    .muted { color: #718078; font-size: 13px; }
+    .muted {
+      color: #777e77;
+      font-size: 12px;
+    }
 
     .item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 0;
-      border-top: 1px solid #edf0ed;
+      padding: 11px 0;
+      border-top: 1px solid #e5e9e5;
       gap: 12px;
     }
 
     a {
       color: #286247;
       text-decoration: none;
-      font-weight: bold;
+      font-weight: 600;
     }
 
     .button {
       display: block;
-      padding: 13px;
-      background: #eaf1ec;
-      border-radius: 12px;
+      padding: 12px;
+      background: #edf2ed;
+      border-radius: 9px;
       text-align: center;
       margin-top: 12px;
+      font-size: 13px;
     }
 
-    /* Regenradar-Karte */
+    /* Regenradar */
+
     .radar-map {
       height: 260px;
       width: 100%;
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
       z-index: 1;
       background: #e8eeea;
     }
 
-    
-.departure-heading {
-  margin-bottom: 12px;
-}
+    /* Abfahrten */
 
-.departure-direction {
-  margin-top: 16px;
-}
+    .departure-heading {
+      margin-bottom: 12px;
+    }
 
-.departure-direction h3 {
-  font-size: 14px;
-  margin: 0 0 8px;
-  color: #53665b;
-}
+    .departure-direction {
+      margin-top: 16px;
+    }
 
-.departure-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid #edf0ed;
-}
+    .departure-direction h3 {
+      font-size: 14px;
+      margin: 0 0 8px;
+      color: #53665b;
+    }
 
-.departure-time {
-  font-size: 19px;
-  font-weight: bold;
-  white-space: nowrap;
-}
+    .departure-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid #edf0ed;
+    }
 
-.departure-detail {
-  font-size: 12px;
-  color: #718078;
-  margin-top: 3px;
-}
+    .departure-time {
+      font-size: 19px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
 
-.departure-delay {
-  color: #b66b27;
-}
+    .departure-detail {
+      font-size: 12px;
+      color: #718078;
+      margin-top: 3px;
+    }
 
-.departure-cancelled {
-  color: #b43e3e;
-}
-/* Dezente Hervorhebung der nächsten Abfahrt */
-.departure-next {
-  background: #e8f2eb;
-  border-left: 3px solid #6c987b;
-  border-radius: 10px;
-  padding: 12px 10px;
-  margin: 4px -10px;
-}
+    .departure-delay {
+      color: #b66b27;
+    }
 
-.departure-next .departure-time {
-  color: #286247;
-}
+    .departure-cancelled {
+      color: #b43e3e;
+    }
 
-.departure-countdown {
-  font-size: 12px;
-  color: #286247;
-  font-weight: bold;
-  margin-top: 3px;
-}
+    .departure-next {
+      background: #e8f2eb;
+      border-left: 3px solid #6c987b;
+      border-radius: 10px;
+      padding: 12px 10px;
+      margin: 4px -10px;
+    }
 
-/* Aufzugstatus */
-.elevator-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 0;
-  border-top: 1px solid #edf0ed;
-}
+    .departure-next .departure-time {
+      color: #286247;
+    }
 
-.elevator-name {
-  font-size: 13px;
-  font-weight: bold;
-}
+    .departure-countdown {
+      font-size: 12px;
+      color: #286247;
+      font-weight: bold;
+      margin-top: 3px;
+    }
 
-.elevator-detail {
-  font-size: 11px;
-  color: #718078;
-  margin-top: 3px;
-}
+    /* Aufzugstatus */
 
-.elevator-badge {
-  font-size: 11px;
-  font-weight: bold;
-  padding: 5px 8px;
-  border-radius: 7px;
-  white-space: nowrap;
-}
+    .elevator-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid #edf0ed;
+    }
 
-.elevator-ok {
-  background: #e2f1e6;
-  color: #286247;
-}
+    .elevator-name {
+      font-size: 13px;
+      font-weight: bold;
+    }
 
-.elevator-down {
-  background: #f9e4e2;
-  color: #a52e28;
-}
+    .elevator-detail {
+      font-size: 11px;
+      color: #718078;
+      margin-top: 3px;
+    }
 
-.elevator-unknown {
-  background: #edf0ed;
-  color: #68736c;
-}
-  
+    .elevator-badge {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 5px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .elevator-ok {
+      background: #e2f1e6;
+      color: #286247;
+    }
+
+    .elevator-down {
+      background: #f9e4e2;
+      color: #a52e28;
+    }
+
+    .elevator-unknown {
+      background: #edf0ed;
+      color: #68736c;
+    }
+
+    /* Spotify */
+
+    .spotify-frame {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+    }
+
     footer {
       text-align: center;
-      color: #89938d;
-      font-size: 12px;
+      color: #858b84;
+      font-size: 11px;
       margin-top: 24px;
     }
   </style>
@@ -214,19 +260,62 @@
 <body>
 <main>
 
+  <!-- KOPFBEREICH -->
+
   <header>
     <div class="eyebrow">DEIN PERSÖNLICHES DASHBOARD</div>
-    <h1>🚪 Auf auf und davon</h1>
+    <h1>Auf auf und davon.</h1>
     <div class="date" id="date"></div>
     <div class="muted">Radebeul Ost · Auf geht's!</div>
   </header>
 
-  <!-- WETTER UND REGENRADAR -->
+
+  <!-- 1. ABFAHRTEN -->
+
+  <section class="card">
+    <div class="departure-heading">
+      <h2>🚉 S1 · Radebeul Ost</h2>
+      <span id="departure-status" class="muted">
+        Abfahrten werden geladen ...
+      </span>
+    </div>
+
+    <div class="departure-direction">
+      <h3>Richtung Dresden</h3>
+      <div id="departures-dresden">
+        <div class="muted">Lade Abfahrten ...</div>
+      </div>
+    </div>
+
+    <div class="departure-direction">
+      <h3>Richtung Meißen</h3>
+      <div id="departures-meissen">
+        <div class="muted">Lade Abfahrten ...</div>
+      </div>
+    </div>
+
+    <div class="muted" style="margin-top:12px">
+      Echtzeitdaten vom VVO · Angaben ohne Gewähr
+    </div>
+
+    <a class="button"
+       href="https://www.vvo-online.de/de/fahrplan/aktuelle-abfahrten-ankuenfte/abfahrten?stopid=33004210"
+       target="_blank"
+       rel="noopener noreferrer">
+      Alle Abfahrten beim VVO öffnen ↗
+    </a>
+  </section>
+
+
+  <!-- 2. WETTER -->
+
   <section class="card weather">
     <h2>🌤️ Wetter heute</h2>
 
     <div class="temperature" id="temperature">– °C</div>
-    <div id="weather-description">Wetterdaten werden geladen ...</div>
+    <div id="weather-description">
+      Wetterdaten werden geladen ...
+    </div>
 
     <div class="item">
       <span class="muted">Gefühlte Temperatur</span>
@@ -242,91 +331,60 @@
       <span class="muted">Regenwahrscheinlichkeit</span>
       <strong id="rain-chance">– %</strong>
     </div>
+  </section>
 
-    <div style="margin-top:20px">
-      <h2>🌧️ Regenradar Radebeul</h2>
-      <div id="radar-map" class="radar-map"></div>
-      <div class="muted" style="margin-top:8px">
-        Quelle: DWD · Radarbild kann zeitverzögert sein.
-      </div>
+
+  <!-- 3. SPOTIFY -->
+
+  <section class="card">
+    <h2>🎧 Musik für unterwegs</h2>
+
+    <iframe
+      class="spotify-frame"
+      src="https://open.spotify.com/embed/playlist/3IpJ96OhI7fj4HlE0KI5Bd?utm_source=generator"
+      width="100%"
+      height="352"
+      allowfullscreen
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      loading="lazy">
+    </iframe>
+  </section>
+
+
+  <!-- 4. REGENRADAR -->
+
+  <section class="card">
+    <h2>🌧️ Regenradar · Radebeul</h2>
+
+    <div id="radar-map" class="radar-map"></div>
+
+    <div class="muted" style="margin-top:8px">
+      Quelle: DWD · Radarbild kann zeitverzögert sein.
     </div>
   </section>
 
-  <!-- ABFAHRTEN -->
-<section class="card">
-  <div class="departure-heading">
-    <h2>🚉 S1 · Radebeul Ost</h2>
-    <span id="departure-status" class="muted">
-      Abfahrten werden geladen ...
-    </span>
-  </div>
 
-  <div class="departure-direction">
-    <h3> Richtung Dresden</h3>
-    <div id="departures-dresden">
-      <div class="muted">Lade Abfahrten ...</div>
+  <!-- 5. AUFZUGSTATUS -->
+
+  <section class="card">
+    <h2>♿ Aufzugstatus · Radebeul Ost</h2>
+
+    <div id="elevator-status">
+      <div class="muted">Aufzugdaten werden geladen ...</div>
     </div>
-  </div>
 
-  <div class="departure-direction">
-    <h3> Richtung Meißen</h3>
-    <div id="departures-meissen">
-      <div class="muted">Lade Abfahrten ...</div>
+    <div id="elevator-updated" class="muted"
+         style="margin-top:12px">
     </div>
-  </div>
 
-  <div class="muted" style="margin-top:12px">
-    Echtzeitdaten vom VVO · Angaben ohne Gewähr
-  </div>
+    <a class="button"
+       href="https://www.vvo-online.de/open_data/Facilities.html"
+       target="_blank"
+       rel="noopener noreferrer">
+      Alle Aufzugstörungen beim VVO öffnen ↗
+    </a>
+  </section>
 
-  <a class="button"
-     href="https://www.vvo-online.de/de/fahrplan/aktuelle-abfahrten-ankuenfte/abfahrten?stopid=33004210"
-     target="_blank"
-     rel="noopener noreferrer">
-    Alle Abfahrten beim VVO öffnen ↗
-  </a>
-</section>
-
-  <!-- AUFZUGSTATUS -->
-  
-<!-- AUFZUGSTATUS -->
-<section class="card">
-  <h2>♿ Aufzugstatus · Radebeul Ost</h2>
-
-  <div id="elevator-status">
-    <div class="muted">Aufzugdaten werden geladen ...</div>
-  </div>
-
-  <div id="elevator-updated" class="muted"
-       style="margin-top:12px">
-  </div>
-
-  <a class="button"
-     href="https://www.vvo-online.de/open_data/Facilities.html"
-     target="_blank"
-     rel="noopener noreferrer">
-    Alle Aufzugstörungen beim VVO öffnen ↗
-  </a>
-</section>
-
-  <!-- SPOTIFY -->
-<section class="card">
-  <h2>🎧 Musik für unterwegs</h2>
-  <div class="muted" style="margin-bottom:14px">
-    Deine Playlist für den Weg.
-  </div>
-
-  <iframe
-    data-testid="embed-iframe"
-    style="border-radius:12px; border:0;"
-    src="https://open.spotify.com/embed/playlist/3IpJ96OhI7fj4HlE0KI5Bd?utm_source=generator"
-    width="100%"
-    height="352"
-    allowfullscreen
-    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-    loading="lazy">
-  </iframe>
-</section>
 
   <footer>
     AUF AUF UND DAVON · Version 1.0
@@ -334,11 +392,25 @@
 
 </main>
 
+
 <!-- LEAFLET -->
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
+
+  // DATUM
+
+  document.getElementById("date").textContent =
+    new Intl.DateTimeFormat("de-DE", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    }).format(new Date());
+
+
   // REGENRADAR-KARTE
+
   const radarMap = L.map("radar-map").setView(
     [51.097, 13.681], 9
   );
@@ -350,29 +422,23 @@
     }
   ).addTo(radarMap);
 
-const radarLayer = L.tileLayer.wms(
-  "https://maps.dwd.de/geoserver/ows",
-  {
-    layers: "dwd:Niederschlagsradar",
-    format: "image/png",
-    transparent: true,
-    version: "1.3.0",
-    opacity: 0.75,
-    attribution: "© DWD"
-  }
-);
+  const radarLayer = L.tileLayer.wms(
+    "https://maps.dwd.de/geoserver/ows",
+    {
+      layers: "dwd:Niederschlagsradar",
+      format: "image/png",
+      transparent: true,
+      version: "1.3.0",
+      opacity: 0.75,
+      attribution: "© DWD"
+    }
+  );
 
-radarLayer.addTo(radarMap);
+  radarLayer.addTo(radarMap);
 
-  // DATUM
-  document.getElementById("date").textContent =
-    new Intl.DateTimeFormat("de-DE", {
-      weekday: "long",
-      day: "numeric",
-      month: "long"
-    }).format(new Date());
-  
+
   // LIVE-ABFAHRTEN VOM VVO
+
   async function loadDepartures() {
     const status = document.getElementById("departure-status");
     const dresden = document.getElementById("departures-dresden");
@@ -431,6 +497,8 @@ radarLayer.addTo(radarMap);
           minute: "2-digit"
         });
 
+      updateDepartureCountdowns();
+
     } catch (error) {
       status.textContent = "Abfahrten momentan nicht verfügbar.";
 
@@ -442,6 +510,7 @@ radarLayer.addTo(radarMap);
     }
   }
 
+
   function getDepartureTime(train) {
     const value = train.RealTime || train.ScheduledTime;
     const match = value?.match(/\/Date\((\d+)/);
@@ -449,106 +518,108 @@ radarLayer.addTo(radarMap);
     return match ? Number(match[1]) : 0;
   }
 
-  
-function renderDepartures(trains) {
-  // Nur zukünftige Abfahrten anzeigen
-  const now = Date.now();
 
-  const upcoming = trains
-    .filter(train => getDepartureTime(train) >= now - 60000)
-    .slice(0, 3);
+  function renderDepartures(trains) {
+    const now = Date.now();
 
-  if (!upcoming.length) {
-    return '<div class="muted">Keine weiteren Abfahrten gefunden.</div>';
-  }
+    const upcoming = trains
+      .filter(train => getDepartureTime(train) >= now - 60000)
+      .slice(0, 3);
 
-  return upcoming.map((train, index) => {
-    const actual = getDepartureTime(train);
-
-    const plannedMatch = train.ScheduledTime?.match(/\/Date\((\d+)/);
-    const planned = plannedMatch ? Number(plannedMatch[1]) : actual;
-
-    const delay = Math.round((actual - planned) / 60000);
-
-    const time = new Date(actual).toLocaleTimeString("de-DE", {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-
-    const cancelled =
-      train.CancelReasons?.length > 0 ||
-      train.State === "Cancelled";
-
-    const platform = train.Platform?.Name
-      ? "Gleis " + train.Platform.Name
-      : "Gleis nicht angegeben";
-
-    let detail = platform;
-
-    if (cancelled) {
-      detail += " · Ausfall";
-    } else if (delay > 0) {
-      detail += " · +" + delay + " Min.";
-    } else {
-      detail += " · Pünktlich";
+    if (!upcoming.length) {
+      return '<div class="muted">Keine weiteren Abfahrten gefunden.</div>';
     }
 
-    const isNext = index === 0 && !cancelled;
+    return upcoming.map((train, index) => {
+      const actual = getDepartureTime(train);
 
-    return `
-      <div class="departure-row ${isNext ? "departure-next" : ""}"
-           data-departure-time="${actual}">
+      const plannedMatch = train.ScheduledTime?.match(/\/Date\((\d+)/);
+      const planned = plannedMatch ? Number(plannedMatch[1]) : actual;
 
-        <div>
-          <strong>${time} Uhr</strong>
+      const delay = Math.round((actual - planned) / 60000);
 
-          ${isNext ? `
-            <div class="departure-countdown"
-                 data-countdown="${actual}">
+      const time = new Date(actual).toLocaleTimeString("de-DE", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const cancelled =
+        train.CancelReasons?.length > 0 ||
+        train.State === "Cancelled";
+
+      const platform = train.Platform?.Name
+        ? "Gleis " + train.Platform.Name
+        : "Gleis nicht angegeben";
+
+      let detail = platform;
+
+      if (cancelled) {
+        detail += " · Ausfall";
+      } else if (delay > 0) {
+        detail += " · +" + delay + " Min.";
+      } else {
+        detail += " · Pünktlich";
+      }
+
+      const isNext = index === 0 && !cancelled;
+
+      return `
+        <div class="departure-row ${isNext ? "departure-next" : ""}"
+             data-departure-time="${actual}">
+          <div>
+            <strong>${time} Uhr</strong>
+
+            ${isNext ? `
+              <div class="departure-countdown"
+                   data-countdown="${actual}">
+              </div>
+            ` : ''}
+
+            <div class="departure-detail">
+              ${detail}
             </div>
-          ` : ''}
+          </div>
 
-          <div class="departure-detail">
-            ${detail}
+          <div class="departure-time ${
+            cancelled ? "departure-cancelled" :
+            delay > 0 ? "departure-delay" : ""
+          }">
+            ${cancelled ? "Ausfall" : delay > 0 ? "+" + delay + "′" : "✓"}
           </div>
         </div>
+      `;
+    }).join("");
+  }
 
-        <div class="departure-time ${
-          cancelled ? "departure-cancelled" :
-          delay > 0 ? "departure-delay" : ""
-        }">
-          ${cancelled ? "Ausfall" : delay > 0 ? "+" + delay + "′" : "✓"}
-        </div>
-      </div>
-    `;
-  }).join("");
-}
 
-// Countdown lokal aktualisieren
-function updateDepartureCountdowns() {
-  document.querySelectorAll("[data-countdown]").forEach(element => {
-    const departureTime = Number(element.dataset.countdown);
-    const minutes = Math.ceil((departureTime - Date.now()) / 60000);
+  // COUNTDOWN
 
-    if (minutes <= 0) {
-      element.textContent = "Abfahrt jetzt";
-    } else if (minutes === 1) {
-      element.textContent = "Abfahrt in 1 Minute";
-    } else {
-      element.textContent = "Abfahrt in " + minutes + " Minuten";
-    }
-  });
-}
+  function updateDepartureCountdowns() {
+    document.querySelectorAll("[data-countdown]").forEach(element => {
+      const departureTime = Number(element.dataset.countdown);
+      const minutes = Math.ceil((departureTime - Date.now()) / 60000);
 
-updateDepartureCountdowns();
-setInterval(updateDepartureCountdowns, 15000);
+      if (minutes <= 0) {
+        element.textContent = "Abfahrt jetzt";
+      } else if (minutes === 1) {
+        element.textContent = "Abfahrt in 1 Minute";
+      } else {
+        element.textContent = "Abfahrt in " + minutes + " Minuten";
+      }
+    });
+  }
+
+  updateDepartureCountdowns();
+  setInterval(updateDepartureCountdowns, 15000);
 
   loadDepartures();
 
   // Alle 60 Sekunden aktualisieren
   setInterval(loadDepartures, 60 * 1000);
 
+
   // WETTERDATEN
+
   async function loadWeather() {
     const url =
       "https://api.open-meteo.com/v1/forecast" +
@@ -618,8 +689,9 @@ setInterval(updateDepartureCountdowns, 15000);
   // Wetter alle 15 Minuten aktualisieren
   setInterval(loadWeather, 15 * 60 * 1000);
 
-  
+
   // AUFZUGSTATUS VOM VVO
+
   async function loadElevators() {
     const container = document.getElementById("elevator-status");
     const updated = document.getElementById("elevator-updated");
@@ -650,9 +722,6 @@ setInterval(updateDepartureCountdowns, 15000);
         throw new Error("Die drei Aufzüge wurden nicht vollständig gefunden.");
       }
 
-      const now = Date.now();
-      const maxAge = 24 * 60 * 60 * 1000;
-
       const labels = {
         3039: "Aufzug zu Gleis 1/2",
         3042: "Aufzug EG ↔ Tunnel · 1",
@@ -664,12 +733,6 @@ setInterval(updateDepartureCountdowns, 15000);
           Number(item.ID) === id
         );
 
-        const timestamp = Number(lift.DTG) * 1000;
-        const isFresh =
-          Number.isFinite(timestamp) &&
-          timestamp > 0 &&
-          now - timestamp <= maxAge;
-
         const isAvailable =
           Number(lift.State) === 2 &&
           lift.StateTxt === "available";
@@ -680,24 +743,25 @@ setInterval(updateDepartureCountdowns, 15000);
           .includes(String(lift.StateTxt).toLowerCase());
 
         let status = "? Status unbekannt";
-let badgeClass = "elevator-unknown";
+        let badgeClass = "elevator-unknown";
 
-if (isAvailable) {
-  status = "✓ Betriebsbereit";
-  badgeClass = "elevator-ok";
-} else if (isDown) {
-  status = "✕ Außer Betrieb";
-  badgeClass = "elevator-down";
-}
+        if (isAvailable) {
+          status = "✓ Betriebsbereit";
+          badgeClass = "elevator-ok";
+        } else if (isDown) {
+          status = "✕ Außer Betrieb";
+          badgeClass = "elevator-down";
+        }
 
         return `
           <div class="elevator-row">
             <div>
               <div class="elevator-name">${labels[id]}</div>
               <div class="elevator-detail">
-  Letzter gemeldeter Status
-</div>
+                Letzter gemeldeter Status
+              </div>
             </div>
+
             <span class="elevator-badge ${badgeClass}">
               ${status}
             </span>
