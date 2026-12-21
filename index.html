@@ -670,28 +670,24 @@ setInterval(updateDepartureCountdowns, 15000);
            "out_of_service", "not available"]
           .includes(String(lift.StateTxt).toLowerCase());
 
-        let status = "Status unbekannt";
-        let badgeClass = "elevator-unknown";
+        let status = "? Status unbekannt";
+let badgeClass = "elevator-unknown";
 
-        if (!isFresh) {
-          status = "Daten veraltet";
-        } else if (isAvailable) {
-          status = "In Betrieb";
-          badgeClass = "elevator-ok";
-        } else if (isDown) {
-          status = "Außer Betrieb";
-          badgeClass = "elevator-down";
-        }
+if (isAvailable) {
+  status = "✓ Betriebsbereit";
+  badgeClass = "elevator-ok";
+} else if (isDown) {
+  status = "✕ Außer Betrieb";
+  badgeClass = "elevator-down";
+}
 
         return `
           <div class="elevator-row">
             <div>
               <div class="elevator-name">${labels[id]}</div>
               <div class="elevator-detail">
-                ${lift.StateTxt === "available"
-                  ? "Letzte Meldung vorhanden"
-                  : "Hinweis: " + lift.StateTxt}
-              </div>
+  Letzter gemeldeter Status
+</div>
             </div>
             <span class="elevator-badge ${badgeClass}">
               ${status}
