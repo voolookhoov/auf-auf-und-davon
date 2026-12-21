@@ -95,6 +95,50 @@
       background: #e8eeea;
     }
 
+    
+.departure-heading {
+  margin-bottom: 12px;
+}
+
+.departure-direction {
+  margin-top: 16px;
+}
+
+.departure-direction h3 {
+  font-size: 14px;
+  margin: 0 0 8px;
+  color: #53665b;
+}
+
+.departure-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #edf0ed;
+}
+
+.departure-time {
+  font-size: 19px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.departure-detail {
+  font-size: 12px;
+  color: #718078;
+  margin-top: 3px;
+}
+
+.departure-delay {
+  color: #b66b27;
+}
+
+.departure-cancelled {
+  color: #b43e3e;
+}
+
     footer {
       text-align: center;
       color: #89938d;
@@ -146,21 +190,39 @@
   </section>
 
   <!-- ABFAHRTEN -->
-  <section class="card">
-    <h2>🚉 Nächste Abfahrten</h2>
+<section class="card">
+  <div class="departure-heading">
+    <h2>🚉 S1 · Radebeul Ost</h2>
+    <span id="departure-status" class="muted">
+      Abfahrten werden geladen ...
+    </span>
+  </div>
 
-    <div class="item">
-      <span>S1 · Richtung Dresden</span>
-      <strong>–:–</strong>
+  <div class="departure-direction">
+    <h3> Richtung Dresden</h3>
+    <div id="departures-dresden">
+      <div class="muted">Lade Abfahrten ...</div>
     </div>
+  </div>
 
-    <div class="item">
-      <span>S1 · Richtung Meißen</span>
-      <strong>–:–</strong>
+  <div class="departure-direction">
+    <h3> Richtung Meißen</h3>
+    <div id="departures-meissen">
+      <div class="muted">Lade Abfahrten ...</div>
     </div>
+  </div>
 
-    <div class="muted">Echtzeit-Abfahrten folgen.</div>
-  </section>
+  <div class="muted" style="margin-top:12px">
+    Echtzeitdaten vom VVO · Angaben ohne Gewähr
+  </div>
+
+  <a class="button"
+     href="https://www.vvo-online.de/de/fahrplan/aktuelle-abfahrten-ankuenfte/abfahrten?stopid=33004210"
+     target="_blank"
+     rel="noopener noreferrer">
+    Alle Abfahrten beim VVO öffnen ↗
+  </a>
+</section>
 
   <!-- AUFZUGSTATUS -->
   <section class="card">
@@ -225,6 +287,141 @@
       day: "numeric",
       month: "long"
     }).format(new Date());
+  
+  // LIVE-ABFAHRTEN VOM VVO
+  async function loadDepartures() {
+    const status = document.getElementById("departure-status");
+    const dresden = document.getElementById("departures-dresden");
+    const meissen = document.getElementById("departures-meissen");
+
+    const url = "https://webapi.vvo-online.de/dm";
+
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          stopid: "33004210",
+          limit: 30,
+          shorttermchanges: true,
+          mot: ["SuburbanRailway"],
+          format: "json"
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("VVO-Abfrage fehlgeschlagen");
+      }
+
+      const data = await response.json();
+
+      if (data.Status?.Code !== "Ok") {
+        throw new Error("Keine gültigen VVO-Daten");
+      }
+
+      const trains = (data.Departures || [])
+        .filter(train =>
+          train.LineName?.startsWith("S1")
+        )
+        .sort((a, b) =>
+          getDepartureTime(a) - getDepartureTime(b)
+        );
+
+      const toDresden = trains.filter(train =>
+        !train.Direction?.toLowerCase().includes("meißen")
+      );
+
+      const toMeissen = trains.filter(train =>
+        train.Direction?.toLowerCase().includes("meißen")
+      );
+
+      dresden.innerHTML = renderDepartures(toDresden);
+      meissen.innerHTML = renderDepartures(toMeissen);
+
+      status.textContent =
+        "Zuletzt aktualisiert: " +
+        new Date().toLocaleTimeString("de-DE", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+    } catch (error) {
+      status.textContent = "Abfahrten momentan nicht verfügbar.";
+
+      dresden.innerHTML =
+        '<div class="muted">Live-Daten konnten nicht geladen werden.</div>';
+
+      meissen.innerHTML =
+        '<div class="muted">Live-Daten konnten nicht geladen werden.</div>';
+    }
+  }
+
+  function getDepartureTime(train) {
+    const value = train.RealTime || train.ScheduledTime;
+    const match = value?.match(/\/Date\((\d+)/);
+
+    return match ? Number(match[1]) : 0;
+  }
+
+  function renderDepartures(trains) {
+    if (!trains.length) {
+      return '<div class="muted">Keine weiteren Abfahrten gefunden.</div>';
+    }
+
+    return trains.slice(0, 3).map(train => {
+      const actual = getDepartureTime(train);
+      const plannedMatch = train.ScheduledTime?.match(/\/Date\((\d+)/);
+      const planned = plannedMatch ? Number(plannedMatch[1]) : actual;
+
+      const delay = Math.round((actual - planned) / 60000);
+      const time = new Date(actual).toLocaleTimeString("de-DE", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const cancelled =
+        train.CancelReasons?.length > 0 ||
+        train.State === "Cancelled";
+
+      const platform = train.Platform?.Name
+        ? "Gleis " + train.Platform.Name
+        : "Gleis nicht angegeben";
+
+      let detail = platform;
+
+      if (cancelled) {
+        detail += " · Ausfall";
+      } else if (delay > 0) {
+        detail += " · +" + delay + " Min.";
+      } else {
+        detail += " · Pünktlich";
+      }
+
+      return `
+        <div class="departure-row">
+          <div>
+            <strong>${time} Uhr</strong>
+            <div class="departure-detail">
+              ${detail}
+            </div>
+          </div>
+          <div class="departure-time ${
+            cancelled ? "departure-cancelled" :
+            delay > 0 ? "departure-delay" : ""
+          }">
+            ${cancelled ? "Ausfall" : delay > 0 ? "+" + delay + "′" : "✓"}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  loadDepartures();
+
+  // Alle 60 Sekunden aktualisieren
+  setInterval(loadDepartures, 60 * 1000);
 
   // WETTERDATEN
   async function loadWeather() {
