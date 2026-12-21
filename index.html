@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17251f">
+  <title>Out the Door</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      background: #f3f5f2;
+      color: #202b25;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      max-width: 520px;
+      margin: auto;
+    }
+
+    header { margin: 12px 0 24px; }
+
+    .eyebrow {
+      color: #718078;
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: bold;
+    }
+
+    h1 { font-size: 32px; margin: 8px 0; }
+    h2 { font-size: 17px; margin: 0 0 14px; }
+
+    .date { color: #718078; font-size: 14px; }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 14px #17251f0b;
+    }
+
+    .weather {
+      background: #e4eee8;
+    }
+
+    .temperature {
+      font-size: 42px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .muted { color: #718078; font-size: 13px; }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-top: 1px solid #edf0ed;
+      gap: 12px;
+    }
+
+    a {
+      color: #286247;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .button {
+      display: block;
+      padding: 13px;
+      background: #eaf1ec;
+      border-radius: 12px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: #89938d;
+      font-size: 12px;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+
+<body>
+<main>
+
+  <header>
+    <div class="eyebrow">DEIN PERSÖNLICHES DASHBOARD</div>
+    <h1>🚪 Out the Door</h1>
+    <div class="date" id="date"></div>
+    <div class="muted">Radebeul Ost · Auf geht's!</div>
+  </header>
+
+  <section class="card weather">
+    <h2>🌤️ Wetter heute</h2>
+    <div class="temperature">– °C</div>
+    <div>Wetterdaten werden bald integriert.</div>
+    <a class="button" href="#" id="radar">
+      🌧️ Regenradar öffnen
+    </a>
+  </section>
+
+  <section class="card">
+    <h2>🚉 Nächste Abfahrten</h2>
+    <div class="item">
+      <span>S1 · Richtung Dresden</span>
+      <strong>–:–</strong>
+    </div>
+    <div class="item">
+      <span>S1 · Richtung Meißen</span>
+      <strong>–:–</strong>
+    </div>
+    <div class="muted">Echtzeit-Abfahrten folgen.</div>
+  </section>
+
+  <section class="card">
+    <h2>♿ Aufzugstatus</h2>
+    <div>Aktuellen Betriebsstatus prüfen</div>
+    <a class="button" href="#" id="elevator">
+      DB-Aufzugstatus öffnen ↗
+    </a>
+  </section>
+
+  <section class="card">
+    <h2>🎧 Musik für unterwegs</h2>
+    <div>Deine Playlist für den Weg.</div>
+    <a class="button"
+       href="https://open.spotify.com/playlist/37i9dQZF1FbDXqTmoL09oW"
+       target="_blank">
+      Spotify öffnen ↗
+    </a>
+  </section>
+
+  <footer>
+    OUT THE DOOR · Version 1.0
+  </footer>
+
+</main>
+
+<script>
+  document.getElementById("date").textContent =
+    new Intl.DateTimeFormat("de-DE", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    }).format(new Date());
+</script>
+</body>
+</html>
