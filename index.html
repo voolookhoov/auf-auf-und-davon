@@ -157,6 +157,50 @@
   font-weight: bold;
   margin-top: 3px;
 }
+
+/* Aufzugstatus */
+.elevator-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid #edf0ed;
+}
+
+.elevator-name {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.elevator-detail {
+  font-size: 11px;
+  color: #718078;
+  margin-top: 3px;
+}
+
+.elevator-badge {
+  font-size: 11px;
+  font-weight: bold;
+  padding: 5px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.elevator-ok {
+  background: #e2f1e6;
+  color: #286247;
+}
+
+.elevator-down {
+  background: #f9e4e2;
+  color: #a52e28;
+}
+
+.elevator-unknown {
+  background: #edf0ed;
+  color: #68736c;
+}
   
     footer {
       text-align: center;
@@ -244,14 +288,26 @@
 </section>
 
   <!-- AUFZUGSTATUS -->
-  <section class="card">
-    <h2>♿ Aufzugstatus</h2>
-    <div>Aktuellen Betriebsstatus prüfen</div>
+  
+<!-- AUFZUGSTATUS -->
+<section class="card">
+  <h2>♿ Aufzugstatus · Radebeul Ost</h2>
 
-    <a class="button" href="#" id="elevator">
-      DB-Aufzugstatus öffnen ↗
-    </a>
-  </section>
+  <div id="elevator-status">
+    <div class="muted">Aufzugdaten werden geladen ...</div>
+  </div>
+
+  <div id="elevator-updated" class="muted"
+       style="margin-top:12px">
+  </div>
+
+  <a class="button"
+     href="https://www.vvo-online.de/open_data/Facilities.html"
+     target="_blank"
+     rel="noopener noreferrer">
+    Alle Aufzugstörungen beim VVO öffnen ↗
+  </a>
+</section>
 
   <!-- SPOTIFY -->
   <section class="card">
@@ -552,6 +608,127 @@ setInterval(updateDepartureCountdowns, 15000);
 
   // Wetter alle 15 Minuten aktualisieren
   setInterval(loadWeather, 15 * 60 * 1000);
+
+  
+  // AUFZUGSTATUS VOM VVO
+  async function loadElevators() {
+    const container = document.getElementById("elevator-status");
+    const updated = document.getElementById("elevator-updated");
+
+    const url =
+      "https://www.vvo-online.de/cgi-bin/opendata.go?0=Facilities_JSON";
+
+    try {
+      const response = await fetch(url, {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("VVO-Daten konnten nicht geladen werden.");
+      }
+
+      const data = await response.json();
+
+      const elevators = data.filter(item =>
+        item.VVO === "33004210"
+      );
+
+      const expectedIds = [3039, 3042, 3043];
+
+      if (!expectedIds.every(id =>
+        elevators.some(item => Number(item.ID) === id)
+      )) {
+        throw new Error("Die drei Aufzüge wurden nicht vollständig gefunden.");
+      }
+
+      const now = Date.now();
+      const maxAge = 24 * 60 * 60 * 1000;
+
+      const labels = {
+        3039: "Aufzug zu Gleis 1/2",
+        3042: "Aufzug EG ↔ Tunnel · 1",
+        3043: "Aufzug EG ↔ Tunnel · 2"
+      };
+
+      container.innerHTML = expectedIds.map(id => {
+        const lift = elevators.find(item =>
+          Number(item.ID) === id
+        );
+
+        const timestamp = Number(lift.DTG) * 1000;
+        const isFresh =
+          Number.isFinite(timestamp) &&
+          timestamp > 0 &&
+          now - timestamp <= maxAge;
+
+        const isAvailable =
+          Number(lift.State) === 2 &&
+          lift.StateTxt === "available";
+
+        const isDown =
+          ["unavailable", "out of service", "outofservice",
+           "out_of_service", "not available"]
+          .includes(String(lift.StateTxt).toLowerCase());
+
+        let status = "Status unbekannt";
+        let badgeClass = "elevator-unknown";
+
+        if (!isFresh) {
+          status = "Daten veraltet";
+        } else if (isAvailable) {
+          status = "In Betrieb";
+          badgeClass = "elevator-ok";
+        } else if (isDown) {
+          status = "Außer Betrieb";
+          badgeClass = "elevator-down";
+        }
+
+        return `
+          <div class="elevator-row">
+            <div>
+              <div class="elevator-name">${labels[id]}</div>
+              <div class="elevator-detail">
+                ${lift.StateTxt === "available"
+                  ? "Letzte Meldung vorhanden"
+                  : "Hinweis: " + lift.StateTxt}
+              </div>
+            </div>
+            <span class="elevator-badge ${badgeClass}">
+              ${status}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      const newestTimestamp = Math.max(
+        ...elevators
+          .filter(item => expectedIds.includes(Number(item.ID)))
+          .map(item => Number(item.DTG) * 1000)
+      );
+
+      if (newestTimestamp > 0) {
+        updated.textContent =
+          "Letzte Statusmeldung: " +
+          new Date(newestTimestamp).toLocaleString("de-DE");
+      } else {
+        updated.textContent = "Zeitpunkt der Meldung unbekannt.";
+      }
+
+    } catch (error) {
+      container.innerHTML =
+        '<div class="muted">Aufzugdaten momentan nicht abrufbar. ' +
+        'Bitte den VVO-Status direkt prüfen.</div>';
+
+      updated.textContent = "Automatischer Abruf fehlgeschlagen.";
+      console.error("Aufzugstatus:", error);
+    }
+  }
+
+  loadElevators();
+
+  // Alle 5 Minuten aktualisieren
+  setInterval(loadElevators, 5 * 60 * 1000);
+
 </script>
 
 </body>
