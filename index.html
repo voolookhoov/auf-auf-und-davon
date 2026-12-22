@@ -252,6 +252,131 @@
       font-weight: 600;
     }
 
+
+    /* Notizen des Tages – digitale Zaubertafel */
+
+    .magic-board {
+      position: relative;
+      overflow: hidden;
+      min-height: 190px;
+      padding: 14px;
+      border-radius: 11px;
+      background:
+        radial-gradient(ellipse at 18% 20%, rgba(255,255,255,.07), transparent 38%),
+        radial-gradient(ellipse at 82% 78%, rgba(255,255,255,.045), transparent 34%),
+        linear-gradient(145deg, #344b48, #263b39 58%, #1f3231);
+      border: 1px solid rgba(24, 42, 39, .2);
+      box-shadow: inset 0 2px 8px rgba(0,0,0,.2);
+      transition: opacity .2s ease;
+    }
+
+    .magic-board::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .13;
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 3px,
+        rgba(255,255,255,.08) 4px
+      );
+    }
+
+    .magic-notes {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      padding: 3px;
+      background: transparent;
+      color: #f4f1df;
+      font: 16px/1.75 "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      letter-spacing: .1px;
+      caret-color: #f4f1df;
+    }
+
+    .magic-notes::placeholder {
+      color: rgba(244,241,223,.58);
+      opacity: 1;
+    }
+
+    .magic-notes:focus-visible {
+      outline: 1px dashed rgba(244,241,223,.45);
+      outline-offset: 5px;
+      border-radius: 4px;
+    }
+
+    .magic-board.is-erasing::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: -10%;
+      bottom: -10%;
+      left: -55%;
+      width: 42%;
+      background: linear-gradient(
+        90deg, transparent, rgba(235,239,226,.32), transparent
+      );
+      transform: skewX(-18deg);
+      animation: magicErase .55s ease-in-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes magicErase {
+      from { left: -55%; }
+      to { left: 125%; }
+    }
+
+    .magic-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 11px;
+    }
+
+    .magic-save-status {
+      color: #777e77;
+      font-size: 11px;
+    }
+
+    .eraser-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: #edf0e9;
+      color: #46564c;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .eraser-button:active {
+      background: #dfe6dc;
+      transform: scale(.97);
+    }
+
+    .eraser-button:focus-visible {
+      outline: 2px solid #6c987b;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .magic-board.is-erasing::before { animation-duration: .01ms; }
+      .eraser-button:active { transform: none; }
+    }
+
     footer {
       text-align: center;
       color: #858b84;
@@ -373,7 +498,35 @@
     </script>
   </section>
   
-  <!-- 5. REGENRADAR -->
+
+
+  <!-- 5. NOTIZEN DES TAGES -->
+
+  <section class="card">
+    <h2>🪄 Notizen des Tages</h2>
+
+    <div class="magic-board" id="magic-board">
+      <textarea
+        class="magic-notes"
+        id="daily-notes"
+        aria-label="Notizen des Tages"
+        placeholder="Was darfst du heute nicht vergessen?&#10;&#10;Schreib deine Notizen hier ..."
+        spellcheck="true"></textarea>
+    </div>
+
+    <div class="magic-footer">
+      <span class="magic-save-status" id="notes-status" aria-live="polite">
+        Wird automatisch gespeichert.
+      </span>
+      <button class="eraser-button" id="erase-notes" type="button">
+        <span aria-hidden="true">⌫</span>
+        Tafel löschen
+      </button>
+    </div>
+  </section>
+
+
+  <!-- 6. REGENRADAR -->
 
   <section class="card">
     <h2>🌧️ Regenradar · Radebeul</h2>
@@ -386,7 +539,7 @@
   </section>
 
 
-  <!-- 6. AUFZUGSTATUS -->
+  <!-- 7. AUFZUGSTATUS -->
 
   <section class="card">
     <h2>♿ Aufzugstatus · Radebeul Ost</h2>
@@ -812,6 +965,74 @@
 
   loadElevators();
   setInterval(loadElevators, 5 * 60 * 1000);
+
+
+  // NOTIZEN DES TAGES – LOKAL SPEICHERN
+
+  const notesField = document.getElementById("daily-notes");
+  const notesStatus = document.getElementById("notes-status");
+  const magicBoard = document.getElementById("magic-board");
+  const eraseNotesButton = document.getElementById("erase-notes");
+  const notesStorageKey = "auf-auf-und-davon-daily-notes";
+
+  // Gespeicherte Notizen beim Öffnen wiederherstellen.
+  try {
+    notesField.value = localStorage.getItem(notesStorageKey) || "";
+    notesStatus.textContent = notesField.value
+      ? "Deine Notizen sind gespeichert."
+      : "Wird automatisch gespeichert.";
+  } catch (error) {
+    notesStatus.textContent = "Speicherung auf diesem Gerät nicht verfügbar.";
+    console.warn("Notizen konnten nicht geladen werden:", error);
+  }
+
+  // Nach jeder Eingabe automatisch speichern.
+  notesField.addEventListener("input", () => {
+    try {
+      localStorage.setItem(notesStorageKey, notesField.value);
+      notesStatus.textContent = "Gespeichert";
+    } catch (error) {
+      notesStatus.textContent = "Speichern momentan nicht möglich.";
+      console.warn("Notizen konnten nicht gespeichert werden:", error);
+    }
+  });
+
+  // Radierer mit kurzer Wisch-Animation und Sicherheitsabfrage.
+  eraseNotesButton.addEventListener("click", () => {
+    if (!notesField.value.trim()) {
+      notesStatus.textContent = "Die Tafel ist bereits leer.";
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Möchtest du wirklich alle Notizen von der Zaubertafel löschen?"
+    );
+
+    if (!confirmed) return;
+
+    magicBoard.classList.remove("is-erasing");
+    // Animation bei wiederholtem Löschen zuverlässig neu starten.
+    void magicBoard.offsetWidth;
+    magicBoard.classList.add("is-erasing");
+    eraseNotesButton.disabled = true;
+
+    window.setTimeout(() => {
+      notesField.value = "";
+
+      try {
+        localStorage.removeItem(notesStorageKey);
+        notesStatus.textContent = "Die Tafel ist wieder sauber.";
+      } catch (error) {
+        notesStatus.textContent = "Notizen lokal nicht löschbar.";
+        console.warn("Notizen konnten nicht gelöscht werden:", error);
+      }
+
+      magicBoard.classList.remove("is-erasing");
+      eraseNotesButton.disabled = false;
+      notesField.focus();
+    }, 560);
+  });
+
 
 </script>
 
