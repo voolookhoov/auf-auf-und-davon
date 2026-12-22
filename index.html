@@ -5,16 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f4f4f0">
-
   <title>Auf auf und davon</title>
 
   <link rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -28,14 +25,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    main {
-      max-width: 520px;
-      margin: auto;
-    }
+    main { max-width: 520px; margin: auto; }
 
-    header {
-      margin: 12px 0 25px;
-    }
+    header { margin: 12px 0 25px; }
 
     .eyebrow {
       color: #777e77;
@@ -65,10 +57,7 @@
       font-weight: 600;
     }
 
-    .date {
-      color: #777e77;
-      font-size: 13px;
-    }
+    .date { color: #777e77; font-size: 13px; }
 
     .card {
       background: #fff;
@@ -78,9 +67,7 @@
       box-shadow: 0 2px 8px rgba(30, 40, 32, 0.045);
     }
 
-    .weather {
-      background: #edf2ed;
-    }
+    .weather { background: #edf2ed; }
 
     .temperature {
       font-size: 40px;
@@ -89,10 +76,7 @@
       margin: 8px 0;
     }
 
-    .muted {
-      color: #777e77;
-      font-size: 12px;
-    }
+    .muted { color: #777e77; font-size: 12px; }
 
     .item {
       display: flex;
@@ -119,6 +103,31 @@
       font-size: 13px;
     }
 
+    /* Externe Links */
+
+    .quick-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quick-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 10px 8px;
+      background: #edf2ed;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .quick-link:active {
+      background: #dfe9e1;
+    }
+
     /* Regenradar */
 
     .radar-map {
@@ -132,13 +141,9 @@
 
     /* Abfahrten */
 
-    .departure-heading {
-      margin-bottom: 12px;
-    }
+    .departure-heading { margin-bottom: 12px; }
 
-    .departure-direction {
-      margin-top: 16px;
-    }
+    .departure-direction { margin-top: 16px; }
 
     .departure-direction h3 {
       font-size: 14px;
@@ -167,13 +172,8 @@
       margin-top: 3px;
     }
 
-    .departure-delay {
-      color: #b66b27;
-    }
-
-    .departure-cancelled {
-      color: #b43e3e;
-    }
+    .departure-delay { color: #b66b27; }
+    .departure-cancelled { color: #b43e3e; }
 
     .departure-next {
       background: #e8f2eb;
@@ -183,9 +183,7 @@
       margin: 4px -10px;
     }
 
-    .departure-next .departure-time {
-      color: #286247;
-    }
+    .departure-next .departure-time { color: #286247; }
 
     .departure-countdown {
       font-size: 12px;
@@ -239,13 +237,19 @@
       color: #68736c;
     }
 
-    /* Spotify */
+    /* Witz des Tages */
 
-    .spotify-frame {
-      display: block;
-      width: 100%;
-      border: 0;
-      border-radius: 10px;
+    .witz-card {
+      background: #f0eee7;
+    }
+
+    .witzfabrik-wotd {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .witzfabrik-wotd a {
+      font-weight: 600;
     }
 
     footer {
@@ -313,9 +317,7 @@
     <h2>🌤️ Wetter heute</h2>
 
     <div class="temperature" id="temperature">– °C</div>
-    <div id="weather-description">
-      Wetterdaten werden geladen ...
-    </div>
+    <div id="weather-description">Wetterdaten werden geladen ...</div>
 
     <div class="item">
       <span class="muted">Gefühlte Temperatur</span>
@@ -334,20 +336,26 @@
   </section>
 
 
-  <!-- 3. SPOTIFY -->
+  <!-- 3. SPOTIFY UND VITA BISTRO -->
 
   <section class="card">
-    <h2>🎧 Musik für unterwegs</h2>
+    <h2>Unterwegs & in der Mittagspause</h2>
 
-    <iframe
-      class="spotify-frame"
-      src="https://open.spotify.com/embed/playlist/3IpJ96OhI7fj4HlE0KI5Bd?utm_source=generator"
-      width="100%"
-      height="352"
-      allowfullscreen
-      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-      loading="lazy">
-    </iframe>
+    <div class="quick-links">
+      <a class="quick-link"
+         href="https://open.spotify.com/playlist/3IpJ96OhI7fj4HlE0KI5Bd"
+         target="_blank"
+         rel="noopener noreferrer">
+        🎧 Spotify öffnen ↗
+      </a>
+
+      <a class="quick-link"
+         href="https://vita-bistro.de/vita-ipf/#mittagskarte"
+         target="_blank"
+         rel="noopener noreferrer">
+        🍽️ Vita Mittagskarte ↗
+      </a>
+    </div>
   </section>
 
 
@@ -383,6 +391,26 @@
        rel="noopener noreferrer">
       Alle Aufzugstörungen beim VVO öffnen ↗
     </a>
+  </section>
+
+
+  <!-- 6. WITZ DES TAGES -->
+
+  <section class="card witz-card">
+    <h2>😄 Witz des Tages</h2>
+
+    <div class="witzfabrik-wotd">
+      <a href="https://www.witzfabrik.com/witz-des-tages/"
+         target="_blank"
+         rel="noopener noreferrer">
+        Witz des Tages
+      </a>
+      von der Witzfabrik
+    </div>
+
+    <script async
+      src="https://www.witzfabrik.com/embed/witz-des-tages.js">
+    </script>
   </section>
 
 
@@ -613,8 +641,6 @@
   setInterval(updateDepartureCountdowns, 15000);
 
   loadDepartures();
-
-  // Alle 60 Sekunden aktualisieren
   setInterval(loadDepartures, 60 * 1000);
 
 
@@ -685,8 +711,6 @@
   }
 
   loadWeather();
-
-  // Wetter alle 15 Minuten aktualisieren
   setInterval(loadWeather, 15 * 60 * 1000);
 
 
@@ -794,8 +818,6 @@
   }
 
   loadElevators();
-
-  // Alle 5 Minuten aktualisieren
   setInterval(loadElevators, 5 * 60 * 1000);
 
 </script>
