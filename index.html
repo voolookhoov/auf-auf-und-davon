@@ -383,6 +383,71 @@
       font-size: 11px;
       margin-top: 24px;
     }
+  /* ABFALLKALENDER */
+
+.waste-card {
+  background: #f0f3ee;
+}
+
+.waste-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid #dfe6df;
+}
+
+.waste-icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 10px;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.waste-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.waste-name {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.waste-date {
+  font-size: 12px;
+  color: #68756c;
+  margin-top: 3px;
+}
+
+.waste-countdown {
+  font-size: 12px;
+  font-weight: 700;
+  color: #286247;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.waste-pdf {
+  display: block;
+  margin-top: 15px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.waste-note {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #778078;
+}  
   </style>
 </head>
 
@@ -560,6 +625,26 @@
     </a>
   </section>
 
+<!-- 7. ABFALLKALENDER -->
+<section class="card waste-card">
+  <h2>♻️ Nächste Abholtermine</h2>
+
+  <div id="waste-calendar">
+    <div class="muted">Abholtermine werden geladen ...</div>
+  </div>
+
+  <a class="waste-pdf"
+     href="https://api.abfall.io/?key=9742dc0df3b9e10f87b2e68d17a6c91f&mode=export&idhousenumber=2621&wastetypes=67,53,28,66&timeperiod=20270101-20271231&showinactive=true&type=pdf"
+     target="_blank"
+     rel="noopener noreferrer">
+    📄 Gesamten Abfallkalender 2027 öffnen ↗
+  </a>
+
+  <div class="waste-note">
+    Abholtermine für 2027 · Angaben laut Abfallkalender
+  </div>
+</section>
+  
   <footer>
     AUF AUF UND DAVON · Version 1.0
   </footer>
@@ -966,6 +1051,181 @@
   loadElevators();
   setInterval(loadElevators, 5 * 60 * 1000);
 
+  // ABFALLKALENDER 2027
+
+const wasteCollections = [
+  {
+    name: "Restabfall",
+    icon: "🗑️",
+    dates: [
+      "2027-01-02","2027-01-15","2027-01-29",
+      "2027-02-12","2027-02-26",
+      "2027-03-12","2027-03-27",
+      "2027-04-09","2027-04-23",
+      "2027-05-08","2027-05-22",
+      "2027-06-04","2027-06-18",
+      "2027-07-02","2027-07-16","2027-07-30",
+      "2027-08-13","2027-08-27",
+      "2027-09-10","2027-09-24",
+      "2027-10-08","2027-10-22",
+      "2027-11-05","2027-11-20",
+      "2027-12-03","2027-12-17","2027-12-31"
+    ]
+  },
+  {
+    name: "Bioabfall",
+    icon: "🌱",
+    dates: [
+      "2027-01-05","2027-01-12","2027-01-19","2027-01-26",
+      "2027-02-02","2027-02-09","2027-02-16","2027-02-23",
+      "2027-03-02","2027-03-09","2027-03-16","2027-03-23","2027-03-31",
+      "2027-04-06","2027-04-13","2027-04-20","2027-04-27",
+      "2027-05-04","2027-05-11","2027-05-19","2027-05-25",
+      "2027-06-01","2027-06-08","2027-06-15","2027-06-22","2027-06-29",
+      "2027-07-06","2027-07-13","2027-07-20","2027-07-27",
+      "2027-08-03","2027-08-10","2027-08-17","2027-08-24","2027-08-31",
+      "2027-09-07","2027-09-14","2027-09-21","2027-09-28",
+      "2027-10-05","2027-10-12","2027-10-19","2027-10-26",
+      "2027-11-02","2027-11-09","2027-11-16","2027-11-23","2027-11-30",
+      "2027-12-07","2027-12-14","2027-12-21","2027-12-28"
+    ]
+  },
+  {
+    name: "Gelbe Tonne",
+    icon: "🟡",
+    dates: [
+      "2027-01-13","2027-01-27",
+      "2027-02-10","2027-02-24",
+      "2027-03-10","2027-03-24",
+      "2027-04-07","2027-04-21",
+      "2027-05-05","2027-05-20",
+      "2027-06-02","2027-06-16","2027-06-30",
+      "2027-07-14","2027-07-28",
+      "2027-08-11","2027-08-25",
+      "2027-09-08","2027-09-22",
+      "2027-10-06","2027-10-20",
+      "2027-11-03","2027-11-18",
+      "2027-12-01","2027-12-15","2027-12-29"
+    ]
+  },
+  {
+    name: "Papier / Pappe",
+    icon: "🔵",
+    dates: [
+      "2027-01-13",
+      "2027-02-10",
+      "2027-03-10",
+      "2027-04-07",
+      "2027-05-05",
+      "2027-06-02","2027-06-30",
+      "2027-07-28",
+      "2027-08-25",
+      "2027-09-22",
+      "2027-10-20",
+      "2027-11-18",
+      "2027-12-15"
+    ]
+  }
+];
+
+
+function getBerlinToday() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const values = {};
+  parts.forEach(part => {
+    values[part.type] = part.value;
+  });
+
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+
+function formatWasteDate(dateString) {
+  const [year, month, day] = dateString.split("-").map(Number);
+
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return new Intl.DateTimeFormat("de-DE", {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC"
+  }).format(date);
+}
+
+
+function getDaysUntil(dateString, todayString) {
+  const [y1, m1, d1] = todayString.split("-").map(Number);
+  const [y2, m2, d2] = dateString.split("-").map(Number);
+
+  const today = Date.UTC(y1, m1 - 1, d1);
+  const target = Date.UTC(y2, m2 - 1, d2);
+
+  return Math.round((target - today) / 86400000);
+}
+
+
+function renderWasteCalendar() {
+  const container = document.getElementById("waste-calendar");
+  const today = getBerlinToday();
+
+  container.innerHTML = wasteCollections.map(collection => {
+    const nextDate = collection.dates.find(date => date >= today);
+
+    if (!nextDate) {
+      return `
+        <div class="waste-row">
+          <div class="waste-icon">${collection.icon}</div>
+          <div class="waste-info">
+            <div class="waste-name">${collection.name}</div>
+            <div class="waste-date">Keine Termine mehr für 2027</div>
+          </div>
+        </div>
+      `;
+    }
+
+    const days = getDaysUntil(nextDate, today);
+
+    let countdown;
+
+    if (days === 0) {
+      countdown = "Heute";
+    } else if (days === 1) {
+      countdown = "Morgen";
+    } else {
+      countdown = `In ${days} Tagen`;
+    }
+
+    return `
+      <div class="waste-row">
+        <div class="waste-icon">${collection.icon}</div>
+
+        <div class="waste-info">
+          <div class="waste-name">${collection.name}</div>
+          <div class="waste-date">
+            ${formatWasteDate(nextDate)}
+          </div>
+        </div>
+
+        <div class="waste-countdown">
+          ${countdown}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+
+renderWasteCalendar();
+
+// Aktualisierung bei geöffnetem Dashboard
+setInterval(renderWasteCalendar, 60 * 60 * 1000);
 
   // NOTIZEN DES TAGES – LOKAL SPEICHERN
 
