@@ -11,14 +11,52 @@
 <section class="card"><h2>🔎 Offizielle Spielinformationen</h2><p class="muted" id="sourceHint">Live-Spielstände bitte im offiziellen Ticker prüfen.</p><div class="links" id="extraLinks"></div></section>
 <div class="note"><strong>Hinweis zum Prototyp:</strong> Diese Version zeigt bewusst keine erfundenen Live-Spielstände oder Ergebnisse. Die Mannschaftsauswahl passt die offiziellen Links an. Automatisches Einlesen von Spielplänen, Tabellen und SAMS-PDFs ist noch nicht angebunden; dafür wäre eine freigegebene Schnittstelle oder eine verlässlich nutzbare öffentliche Datenquelle nötig.</div></main><footer class="wrap">Ein kleines gemeinsames Projekt · Volleyball Hub</footer>
 <script>
-const slf="https://nidromo.io/de/sports/volleyball/de/sachsenliga-frauen-saechsischer-volleyballverband/",sko="https://nidromo.io/sports/volleyball/de/sachsenklasse-frauen-ost-saechsischer-volleyballverband/",sams="https://ssvb.sams-server.de/cms/home/spielbetrieb/landesebene/sachsenliga/slf.xhtml",ticker="https://ticker.ssvb.org/";
+const slf="https://ssvb.sams-server.de/cms/home/spielbetrieb/landesebene/sachsenliga/slf.xhtml";
+const skfOst="https://www.ssvb.org/cms/home/spielbetrieb/landesebene/sachsenklasse/skf_ost_a.xhtml";
+const samsTeam=(id)=>"https://ssvb.sams-server.de/popup/matchSeries/teamDetails.xhtml?teamId="+id+"&hideHistoryBackButton=true";
+const ticker="https://ticker.ssvb.org/";
+const motorClub="https://www.motor-mickten.de/de/sportangebot/sportangebote-und-abteilungen/volleyball/";
+const kreuzClub="https://www.svkreuzschule-dresden.de/?page_id=74";
+const shatterClub="https://shatterhands.de/frauen";
+const regionMen="https://www.dvv-ligen.de/cms/home/regionalliga_maenner/ost/tabelle.xhtml";
+const regionWomen="https://nidromo.io/de/sports/volleyball/de/regionalliga-ost-frauen-deutscher-volleyball-verband/";
 const teams={
-kreuzschule:{name:"SV Kreuzschule Dresden · Herren I",league:"Regionalliga Ost",desc:"Männer · Regionalliga Ost",schedule:"https://vc-dresden.de/regionalliga/",table:"https://vc-dresden.de/regionalliga/",report:ticker,hint:"Die Regionalliga-Übersicht beim VC Dresden enthält Tabelle und Spielplan. Für laufende Spiele den SSVB-Ticker öffnen.",links:[["Regionalliga · Tabelle & Spielplan","https://vc-dresden.de/regionalliga/"],["SSVB-Ticker",ticker]]},
-dssv:{name:"Dresdner SSV · Frauen II",league:"Sachsenliga Frauen",desc:"Frauen · Sachsenliga",schedule:slf,table:slf,report:sams,hint:"Sachsenliga-Übersicht mit Tabelle, Ergebnissen und kommenden Spielen. Offizielle SAMS-Spielbetriebsseite zusätzlich verlinkt.",links:[["SAMS · Sachsenliga Frauen",sams],["Sachsenliga · Tabelle & Spielplan",slf],["Vereinsseite DSSV II","https://dresdnerssv.de/volleyball/2-damen"]]},
-mickten1:{name:"SV Motor Mickten · Frauen I",league:"Liga noch zu bestätigen",desc:"Frauen I · Wettbewerb bitte noch gegenprüfen",schedule:ticker,table:ticker,report:ticker,hint:"Die konkrete Liga-/Teamzuordnung von Frauen I ist in den öffentlich auffindbaren Quellen noch nicht ausreichend eindeutig. Bis zur Verifikation führt der Einstieg zum offiziellen SSVB-Ticker.",links:[["SV Motor Mickten · Vereinsseite","https://www.motor-mickten.de/"],["SSVB-Ticker",ticker]]},
-mickten2:{name:"SV Motor Mickten · Frauen II",league:"Sachsenklasse Frauen Ost",desc:"Frauen · Sachsenklasse Ost",schedule:sko,table:sko,report:ticker,hint:"Sachsenklasse Frauen Ost: Übersicht mit Spielplan, Ergebnissen und Tabelle. Für Live-Stände zum offiziellen Ticker wechseln.",links:[["Sachsenklasse Ost · Tabelle & Spielplan",sko],["SSVB-Ticker",ticker]]},
-shatterhands:{name:"Shatterhands Radebeul · Frauen I",league:"Sachsenklasse Frauen Ost",desc:"Frauen I · Zuordnung bitte beim Verein bestätigen",schedule:sko,table:sko,report:ticker,hint:"Shatterhands Radebeul ist in der Sachsenklasse Frauen Ost gelistet. Die genaue Zuordnung zu Frauen I sollte noch bestätigt werden.",links:[["Sachsenklasse Ost · Tabelle & Spielplan",sko],["SSVB-Ticker",ticker]]},
-cvv:{name:"Chemnitzer VV · Frauen II",league:"Sachsenliga Frauen",desc:"Frauen · Sachsenliga",schedule:slf,table:slf,report:"https://ssvb.sams-server.de/popup/matchSeries/teamDetails.xhtml?teamId=116000499&hideHistoryBackButton=true",hint:"Die SAMS-Mannschaftsseite für CVV II ist hinterlegt. Von dort lassen sich – soweit öffentlich freigegeben – einzelne Spiele und Spielberichte aufrufen.",links:[["SAMS · Mannschaft CVV II","https://ssvb.sams-server.de/popup/matchSeries/teamDetails.xhtml?teamId=116000499&hideHistoryBackButton=true"],["SAMS · Sachsenliga Frauen",sams],["Sachsenliga · Tabelle & Spielplan",slf]]}
+kreuzschule:{
+name:"SV Kreuzschule Dresden · Herren I",league:"Regionalliga Ost",desc:"Männer · Regionalliga Ost",
+schedule:regionMen,table:regionMen,report:kreuzClub,
+hint:"Offizielle Regionalliga-Ost-Übersicht des DVV mit Tabelle und Spielbetrieb. Mannschaftsseite des SV Kreuzschule mit teambezogenen Neuigkeiten und Spielberichten.",
+links:[["DVV · Regionalliga Ost Männer","https://www.dvv-ligen.de/cms/home/regionalliga_maenner/ost/tabelle.xhtml"],["SV Kreuzschule · Mannschaften & Berichte",kreuzClub],["SSVB-Ticker",ticker]]
+},
+dssv:{
+name:"Dresdner SSV · Frauen II",league:"Sachsenliga Frauen",desc:"Frauen · Sachsenliga",
+schedule:slf,table:slf,report:samsTeam("95188296"),
+hint:"Die SAMS-Mannschaftsseite führt direkt zu Dresdner SSV II. Dort sind Mannschaftsdetails, Spiele und – soweit veröffentlicht – Spielberichte erreichbar.",
+links:[["SAMS · Dresdner SSV II",samsTeam("95188296")],["SAMS · Sachsenliga Frauen",slf],["SSVB-Ticker",ticker]]
+},
+mickten1:{
+name:"SV Motor Mickten · Frauen I",league:"Regionalliga Ost Frauen",desc:"Frauen I · Regionalliga Ost",
+schedule:regionWomen,table:regionWomen,report:motorClub,
+hint:"Motor Mickten bestätigt die 1. Damen in der Regionalliga. Die Ligaseite bietet Tabelle und Saisonspielplan; die Vereinsseite führt zu Mannschaftsinformationen und Neuigkeiten.",
+links:[["Regionalliga Ost Frauen · Tabelle & Spielplan",regionWomen],["SV Motor Mickten · Volleyball / Mannschaften",motorClub],["SSVB-Ticker",ticker]]
+},
+mickten2:{
+name:"SV Motor Mickten · Frauen II",league:"Sachsenklasse Frauen Ost",desc:"Frauen II · Sachsenklasse Ost",
+schedule:skfOst,table:skfOst,report:motorClub,
+hint:"Die Vereinsseite ordnet die 2. Damen der Sachsenklasse zu. Die SSVB-Seite enthält den Wettbewerb; die Vereinsseite ist der verlässlichere teambezogene Einstieg für Neuigkeiten und Berichte.",
+links:[["SSVB · Sachsenklasse Frauen Ost",skfOst],["SV Motor Mickten · Volleyball / Mannschaften",motorClub],["SSVB-Ticker",ticker]]
+},
+shatterhands:{
+name:"Shatterhands Radebeul · Frauen I",league:"Sachsenklasse Frauen Ost",desc:"Frauen I · Sachsenklasse Ost",
+schedule:skfOst,table:skfOst,report:samsTeam("70149516"),
+hint:"Die SAMS-Mannschaftsseite für Shatterhands Radebeul ist direkt hinterlegt. Dort findest du die Spiele und – sofern eingestellt – die Spielberichte. Die SSVB-Seite führt zur Tabelle und zum Spielplan der Staffel.",
+links:[["SAMS · Shatterhands Radebeul",samsTeam("70149516")],["SSVB · Sachsenklasse Frauen Ost",skfOst],["Shatterhands · Frauen & Vereinsberichte",shatterClub],["SSVB-Ticker",ticker]]
+},
+cvv:{
+name:"Chemnitzer VV · Frauen II",league:"Sachsenliga Frauen",desc:"Frauen II · Sachsenliga",
+schedule:slf,table:slf,report:samsTeam("95188314"),
+hint:"Die SAMS-Mannschaftsseite für Chemnitzer VV II ist direkt hinterlegt. Von dort lassen sich Mannschaftsdetails, Spiele und veröffentlichte Spielberichte öffnen.",
+links:[["SAMS · Chemnitzer VV II",samsTeam("95188314")],["SAMS · Sachsenliga Frauen",slf],["SSVB-Ticker",ticker]]
+}
 };
 const sel=document.getElementById("team");
 function render(){const t=teams[sel.value];document.getElementById("teamTitle").textContent=t.name;document.getElementById("teamDescription").textContent=t.desc;document.getElementById("league").textContent=t.league;document.getElementById("scheduleLink").href=t.schedule;document.getElementById("tableLink").href=t.table;document.getElementById("reportLink").href=t.report;document.getElementById("sourceHint").textContent=t.hint;const box=document.getElementById("extraLinks");box.innerHTML="";t.links.forEach(([label,url])=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=label+" ↗";box.appendChild(a)})}
