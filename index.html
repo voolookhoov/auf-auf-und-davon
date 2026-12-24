@@ -625,7 +625,7 @@
   </section>
 
   <footer>
-    AUF AUF UND DAVON · Version 1.0
+    AUF AUF UND DAVON · Version 1.1
   </footer>
 
 </main>
@@ -751,13 +751,9 @@
 
   function getDepartureTime(train) {
     const value = train.RealTime || train.ScheduledTime;
-    if (typeof value !== "string") return 0;
+    const match = value?.match(/\/Date\((\d+)/);
 
-    const match = value.match(/\/Date\((\d+)/);
-    if (match) return Number(match[1]);
-
-    const parsed = Date.parse(value);
-    return Number.isFinite(parsed) ? parsed : 0;
+    return match ? Number(match[1]) : 0;
   }
 
 
@@ -858,61 +854,71 @@
   setInterval(loadDepartures, 60 * 1000);
 
 
-  // LIVE-ABFAHRTEN RADEBEUL HAUPTSTRASSE
-  // Wichtig: Die VVO-Haltestellen-ID (ohne Steig-Suffix) fragt beide Steige
-  // gemeinsam ab. Die bisherige Abfrage der beiden einzelnen Plattform-DHIDs
-  // lieferte auf dem Gerät unvollständige bzw. zeitlich falsche Ergebnisse.
+  // LIVE-ABFAHRTEN RADEBEUL HAUPTSTRASSE (HPT)
+  // Abfrage der beiden bestätigten VVO-Steig-IDs. Kein eigener Zeitstempel:
+  // Der VVO-Abfahrtsmonitor verwendet damit seine aktuelle Serverzeit,
+  // wie auch bei der funktionierenden Abfrage für Radebeul Ost.
 
   async function loadHauptstrasseDepartures() {
     const status = document.getElementById("hauptstrasse-status");
     const container = document.getElementById("departures-hauptstrasse");
     const url = "https://webapi.vvo-online.de/dm";
+    const platformIds = [
+      "de:14627:4217:1:1", // Radebeul, Hauptstraße – Steig 1
+      "de:14627:4217:1:2"  // Radebeul, Hauptstraße – Steig 2
+    ];
 
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json;charset=UTF-8" },
-        body: JSON.stringify({
-          // Parent stop ID for "Radebeul, Hauptstraße" (HPT),
-          // not the individual platform DHIDs.
-          stopid: "de:14627:4217",
-          limit: 30,
-          isarrival: false,
-          shorttermchanges: true,
-          mot: ["Tram"],
-          format: "json"
-        })
+      const results = await Promise.all(platformIds.map(async stopid => {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: JSON.stringify({
+            stopid: stopid,
+            limit: 30,
+            isarrival: false,
+            shorttermchanges: true,
+            mot: ["Tram"],
+            format: "json"
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("VVO-Abfrage fehlgeschlagen: HTTP " + response.status);
+        }
+        return response.json();
+      }));
+
+      const departures = results.flatMap(data => {
+        if (data.Status?.Code !== "Ok") {
+          console.warn("VVO meldet einen Fehler für einen Steig:", data.Status);
+          return [];
+        }
+        return data.Departures || [];
       });
 
-      if (!response.ok) throw new Error("VVO-Abfrage fehlgeschlagen");
-      const data = await response.json();
-
-      if (data.Status?.Code !== "Ok") {
-        throw new Error(data.Status?.Message || "Keine gültigen VVO-Daten");
-      }
-
+      // Ausschließlich Linie 4 und Abfahrten ab jetzt anzeigen.
       const now = Date.now();
-      const departures = (data.Departures || [])
-        .filter(train => {
-          const time = getDepartureTime(train);
-          return Number.isFinite(time) && time >= now - 60_000;
-        })
+      const filtered = departures
         .filter(train => String(train.LineName || "").trim() === "4")
+        .filter(train => {
+          const departureTime = getDepartureTime(train);
+          return Number.isFinite(departureTime) && departureTime >= now - 60_000;
+        })
         .sort((a, b) => getDepartureTime(a) - getDepartureTime(b));
 
-      // Keep unique trips while retaining departures from both platforms.
+      // Dubletten entfernen, ohne die Fahrten der beiden Steige zu vermischen.
       const unique = Array.from(
-        new Map(departures.map(item => [item.Id || [
-          item.LineName, item.Direction, item.ScheduledTime,
-          item.Platform?.Name
-        ].join("|"), item])).values()
+        new Map(filtered.map(train => [train.Id, train])).values()
       );
 
       container.innerHTML = renderStopDepartures(unique);
       status.textContent = "Zuletzt aktualisiert: " +
         new Date().toLocaleTimeString("de-DE", {
-          hour: "2-digit", minute: "2-digit"
+          hour: "2-digit",
+          minute: "2-digit"
         });
+
       updateDepartureCountdowns();
 
     } catch (error) {
@@ -921,71 +927,6 @@
       container.innerHTML =
         '<div class="muted">Live-Daten für Radebeul, Hauptstraße konnten nicht geladen werden. Bitte direkt beim VVO prüfen.</div>';
     }
-  }
-
-
-  function renderStopDepartures(departures) {
-    const now = Date.now();
-    const upcoming = departures
-      .filter(train => getDepartureTime(train) >= now - 60_000)
-      .sort((a, b) => getDepartureTime(a) - getDepartureTime(b))
-      .slice(0, 8);
-
-    if (!upcoming.length) {
-      return '<div class="muted">Keine weiteren Abfahrten gefunden.</div>';
-    }
-
-    return upcoming.map((train, index) => {
-      const actual = getDepartureTime(train);
-      const planned = getScheduledDepartureTime(train) || actual;
-      const delay = Math.round((actual - planned) / 60_000);
-      const time = new Date(actual).toLocaleTimeString("de-DE", {
-        hour: "2-digit", minute: "2-digit"
-      });
-      const cancelled =
-        train.CancelReasons?.length > 0 || train.State === "Cancelled";
-      const line = train.LineName || "?";
-      const direction = train.Direction || "Richtung nicht angegeben";
-      const platform = train.Platform?.Name
-        ? "Steig " + train.Platform.Name
-        : "Steig nicht angegeben";
-
-      let detail = platform;
-      if (cancelled) detail += " · Ausfall";
-      else if (delay > 0) detail += " · +" + delay + " Min. Verspätung";
-      else if (delay < 0) detail += " · " + Math.abs(delay) + " Min. früher";
-      else detail += " · Pünktlich";
-
-      const isNext = index === 0 && !cancelled;
-
-      return `
-        <div class="departure-row ${isNext ? "departure-next" : ""}">
-          <div style="min-width:0;flex:1">
-            <strong class="departure-destination">${direction}</strong>
-            <div class="departure-meta">${time} Uhr · Linie ${line}</div>
-            ${isNext ? `<div class="departure-countdown" data-countdown="${actual}"></div>` : ""}
-            <div class="departure-detail">${detail}</div>
-          </div>
-          <div class="departure-time ${
-            cancelled ? "departure-cancelled" :
-            delay > 0 ? "departure-delay" : ""
-          }">
-            ${cancelled ? "Ausfall" : delay > 0 ? "+" + delay + "′" :
-              delay < 0 ? "−" + Math.abs(delay) + "′" : "✓"}
-          </div>
-        </div>`;
-    }).join("");
-  }
-
-  function getScheduledDepartureTime(train) {
-    const value = train.ScheduledTime;
-    if (typeof value === "string") {
-      const microsoft = value.match(/\/Date\((\d+)/);
-      if (microsoft) return Number(microsoft[1]);
-      const parsed = Date.parse(value);
-      if (Number.isFinite(parsed)) return parsed;
-    }
-    return 0;
   }
 
   loadHauptstrasseDepartures();
