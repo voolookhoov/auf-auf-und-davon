@@ -972,7 +972,7 @@
       .filter(item => item.actual && item.actual.getTime() >= now - 60_000)
       .filter(item => efaLine(item.raw))
       .sort((a, b) => a.actual - b.actual)
-      .slice(0, 8);
+      .slice(0, 4);
 
     if (!upcoming.length) {
       return '<div class="muted">EFA liefert Abfahrten, aber aktuell keine eindeutig als Linie 4 erkennbare Fahrt. Bitte direkt beim VVO prüfen.</div>';
@@ -993,12 +993,21 @@
       const cancelled = Boolean(event.cancelled) ||
         realtimeStatus.includes("CANCEL");
 
-      let detail = `Steig ${efaPlatform(event)}`;
-      if (cancelled) detail += " · Ausfall";
-      else if (delay > 0) detail += ` · +${delay} Min. Verspätung`;
-      else if (delay < 0) detail += ` · ${Math.abs(delay)} Min. früher`;
-      else if (item.estimated || realtimeStatus === "MONITORED") detail += " · Echtzeit: pünktlich";
-      else detail += " · Planzeit";
+      let punctuality;
+      let punctualityClass = "";
+      if (cancelled) {
+        punctuality = "Ausfall";
+        punctualityClass = "departure-cancelled";
+      } else if (delay > 0) {
+        punctuality = `+${delay} Min.`;
+        punctualityClass = "departure-delay";
+      } else if (delay < 0) {
+        punctuality = `${Math.abs(delay)} Min. früher`;
+      } else if (item.estimated || realtimeStatus === "MONITORED") {
+        punctuality = "Pünktlich";
+      } else {
+        punctuality = "Planzeit";
+      }
 
       const isNext = index === 0 && !cancelled;
       const direction = efaDirection(event);
@@ -1008,14 +1017,10 @@
              data-departure-time="${actualMs}">
           <div style="min-width:0;flex:1">
             <strong class="departure-destination">${escapeDepartureText(direction)}</strong>
-            <div class="departure-meta">${time} Uhr · Linie 4</div>
+            <div class="departure-meta">
+              ${time} Uhr · <span class="${punctualityClass}">${escapeDepartureText(punctuality)}</span>
+            </div>
             ${isNext ? `<div class="departure-countdown" data-countdown="${actualMs}"></div>` : ""}
-            <div class="departure-detail">${escapeDepartureText(detail)}</div>
-          </div>
-          <div class="departure-time ${
-            cancelled ? "departure-cancelled" : delay > 0 ? "departure-delay" : ""
-          }">
-            ${cancelled ? "Ausfall" : delay > 0 ? `+${delay}′` : delay < 0 ? `−${Math.abs(delay)}′` : "✓"}
           </div>
         </div>`;
     }).join("");
