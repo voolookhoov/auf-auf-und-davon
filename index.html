@@ -1020,7 +1020,7 @@
             <div class="departure-meta">
               ${time} Uhr · <span class="${punctualityClass}">${escapeDepartureText(punctuality)}</span>
             </div>
-            ${isNext ? `<div class="departure-countdown" data-countdown="${actualMs}"></div>` : ""}
+            <div class="departure-countdown" data-countdown="${actualMs}"></div>
           </div>
         </div>`;
     }).join("");
@@ -1059,7 +1059,7 @@
       const lineFourCount = events.filter(efaLine).length;
       container.innerHTML = renderEfaDepartures(events);
       status.textContent =
-        `EFA · ${stop.name || "Radebeul, Hauptstraße"} · ${lineFourCount} Linie-4-Treffer · ` +
+        `Zuletzt aktualisiert: ` +
         new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 
       updateDepartureCountdowns();
