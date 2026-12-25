@@ -483,7 +483,7 @@
 
   <section class="card">
     <div class="departure-heading">
-      <h2>🚋 Radebeul Hauptstraße · Linie 4</h2>
+      <h2>🚋 Linie 4 · Radebeul Hauptstraße</h2>
       <span id="hauptstrasse-status" class="muted">Abfahrten werden geladen ...</span>
     </div>
     <div id="departures-hauptstrasse">
@@ -855,10 +855,9 @@
 
 
   // LIVE-ABFAHRTEN RADEBEUL HAUPTSTRASSE (HPT)
-  // Neue Datenquelle: VVO-EFA JSON-Schnittstelle.
-  // Erst die Haltestelle per StopFinder eindeutig auflösen, dann den
-  // Abfahrtsmonitor für genau diese Haltestelle abrufen. Ohne itdDate/itdTime
-  // beginnt die Abfahrtstafel laut EFA-Dokumentation beim aktuellen Zeitpunkt.
+  // VVO-EFA: Haltestelle dynamisch auflösen und Abfahrtsmonitor abrufen.
+  // Liniennummer und Steig werden aus den tatsächlichen EFA-Feldern gelesen:
+  // transportation.disassembledName / number sowie location.properties.platformName.
 
   const EFA_BASE = "https://efa.vvo-online.de/std3";
 
@@ -869,11 +868,7 @@
       mode: "cors",
       cache: "no-store"
     });
-
-    if (!response.ok) {
-      throw new Error(`EFA-Server antwortet mit HTTP ${response.status}`);
-    }
-
+    if (!response.ok) throw new Error(`EFA-Server: HTTP ${response.status}`);
     return response.json();
   }
 
@@ -887,31 +882,28 @@
     });
 
     const locations = Array.isArray(data.locations) ? data.locations : [];
-    const exactMatches = locations.filter(location => {
-      const name = String(location.name || "").trim().toLocaleLowerCase("de-DE");
-      return name === "radebeul, hauptstraße" && location.type === "stop";
-    });
+    const exact = locations.filter(location =>
+      String(location.name || "").trim().toLocaleLowerCase("de-DE") ===
+      "radebeul, hauptstraße" && location.type === "stop"
+    );
 
-    if (exactMatches.length === 1) return exactMatches[0];
+    if (exact.length === 1) return exact[0];
 
-    // If EFA returns the exact stop name with a different type label, only
-    // accept it when there is exactly one exact-name result.
-    const exactNameMatches = locations.filter(location =>
+    const nameMatches = locations.filter(location =>
       String(location.name || "").trim().toLocaleLowerCase("de-DE") ===
       "radebeul, hauptstraße"
     );
 
-    if (exactNameMatches.length === 1) return exactNameMatches[0];
+    if (nameMatches.length === 1) return nameMatches[0];
 
-    const candidates = locations
-      .slice(0, 5)
-      .map(location => location.name || location.id)
-      .filter(Boolean);
+    const candidates = locations.slice(0, 6)
+      .map(location => `${location.name || "?"} (${location.type || "?"})`)
+      .join(", ");
 
     throw new Error(
-      exactNameMatches.length > 1
-        ? "Die Haltestelle wurde nicht eindeutig gefunden: " + candidates.join(", ")
-        : "EFA hat die Haltestelle „Radebeul, Hauptstraße“ nicht gefunden."
+      nameMatches.length
+        ? `Haltestelle nicht eindeutig: ${candidates}`
+        : `Haltestelle nicht gefunden. EFA-Treffer: ${candidates || "keine"}`
     );
   }
 
@@ -923,10 +915,18 @@
 
   function efaLine(event) {
     const t = event.transportation || {};
-    return String(
-      t.name || t.number || t.disassembledName ||
-      t.product?.name || ""
-    ).trim();
+    const candidates = [
+      t.disassembledName,
+      t.number,
+      t.name,
+      t.product?.name,
+      t.product?.nameShort
+    ].filter(Boolean).map(value => String(value).trim());
+
+    // EFA may return "4", "Tram 4" or a disassembled line label.
+    return candidates.some(value =>
+      value === "4" || /(?:^|\\D)4(?:\\D|$)/.test(value)
+    );
   }
 
   function efaDirection(event) {
@@ -940,12 +940,24 @@
 
   function efaPlatform(event) {
     const location = event.location || {};
+    const properties = location.properties || {};
     const platform = event.platform || {};
     return String(
+      properties.platformName ||
       platform.name || platform.number ||
-      location.name || location.disassembledName ||
+      location.disassembledName ||
       "Steig nicht angegeben"
     ).trim();
+  }
+
+  function escapeDepartureText(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
   }
 
   function renderEfaDepartures(events) {
@@ -955,20 +967,15 @@
       .map(event => {
         const planned = efaDate(event.departureTimePlanned);
         const estimated = efaDate(event.departureTimeEstimated);
-        return {
-          raw: event,
-          planned,
-          estimated,
-          actual: estimated || planned
-        };
+        return { raw: event, planned, estimated, actual: estimated || planned };
       })
       .filter(item => item.actual && item.actual.getTime() >= now - 60_000)
-      .filter(item => efaLine(item.raw) === "4")
+      .filter(item => efaLine(item.raw))
       .sort((a, b) => a.actual - b.actual)
       .slice(0, 8);
 
     if (!upcoming.length) {
-      return '<div class="muted">Für Linie 4 wurden aktuell keine weiteren Abfahrten gefunden.</div>';
+      return '<div class="muted">EFA liefert Abfahrten, aber aktuell keine eindeutig als Linie 4 erkennbare Fahrt. Bitte direkt beim VVO prüfen.</div>';
     }
 
     return upcoming.map((item, index) => {
@@ -983,22 +990,15 @@
       });
 
       const realtimeStatus = String(event.realtimeStatus || "").toUpperCase();
-      const cancelled =
-        realtimeStatus.includes("CANCEL") ||
-        realtimeStatus.includes("DEVIATION") && event.cancelled === true;
+      const cancelled = Boolean(event.cancelled) ||
+        realtimeStatus.includes("CANCEL");
 
-      let detail = efaPlatform(event);
-      if (cancelled) {
-        detail += " · Ausfall";
-      } else if (delay > 0) {
-        detail += ` · +${delay} Min. Verspätung`;
-      } else if (delay < 0) {
-        detail += ` · ${Math.abs(delay)} Min. früher`;
-      } else if (item.estimated || realtimeStatus === "MONITORED") {
-        detail += " · Echtzeit: pünktlich";
-      } else {
-        detail += " · Planzeit";
-      }
+      let detail = `Steig ${efaPlatform(event)}`;
+      if (cancelled) detail += " · Ausfall";
+      else if (delay > 0) detail += ` · +${delay} Min. Verspätung`;
+      else if (delay < 0) detail += ` · ${Math.abs(delay)} Min. früher`;
+      else if (item.estimated || realtimeStatus === "MONITORED") detail += " · Echtzeit: pünktlich";
+      else detail += " · Planzeit";
 
       const isNext = index === 0 && !cancelled;
       const direction = efaDirection(event);
@@ -1013,8 +1013,7 @@
             <div class="departure-detail">${escapeDepartureText(detail)}</div>
           </div>
           <div class="departure-time ${
-            cancelled ? "departure-cancelled" :
-            delay > 0 ? "departure-delay" : ""
+            cancelled ? "departure-cancelled" : delay > 0 ? "departure-delay" : ""
           }">
             ${cancelled ? "Ausfall" : delay > 0 ? `+${delay}′` : delay < 0 ? `−${Math.abs(delay)}′` : "✓"}
           </div>
@@ -1022,27 +1021,15 @@
     }).join("");
   }
 
-  function escapeDepartureText(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
-  }
-
   async function loadHauptstrasseDepartures() {
     const status = document.getElementById("hauptstrasse-status");
     const container = document.getElementById("departures-hauptstrasse");
 
     try {
-      status.textContent = "Haltestelle und Abfahrten werden abgefragt ...";
+      status.textContent = "EFA-Abfahrten werden abgefragt ...";
 
       const stop = await resolveHauptstrasseStop();
-      if (!stop.id) {
-        throw new Error("EFA hat für die Haltestelle keine Haltestellen-ID geliefert.");
-      }
+      if (!stop.id) throw new Error("EFA hat keine Haltestellen-ID geliefert.");
 
       const data = await fetchEfaJson("XML_DM_REQUEST", {
         outputFormat: "rapidJSON",
@@ -1053,28 +1040,22 @@
         useProxFootSearch: "0",
         useRealtime: "1",
         itdDateTimeDepArr: "dep",
-        limit: "40"
+        limit: "50"
       });
 
       const events = Array.isArray(data.stopEvents) ? data.stopEvents : [];
-
       if (!events.length) {
-        const messages = (data.systemMessages || [])
+        const details = (data.systemMessages || [])
           .map(message => message.text || message.value || "")
-          .filter(Boolean)
-          .join(" ");
-        throw new Error(
-          messages || `EFA hat für ${stop.name || "die Haltestelle"} keine Abfahrten geliefert.`
-        );
+          .filter(Boolean).join(" ");
+        throw new Error(details || "EFA hat keine Abfahrten zurückgegeben.");
       }
 
+      const lineFourCount = events.filter(efaLine).length;
       container.innerHTML = renderEfaDepartures(events);
       status.textContent =
-        `EFA · ${stop.name || "Radebeul, Hauptstraße"} · aktualisiert ` +
-        new Date().toLocaleTimeString("de-DE", {
-          hour: "2-digit",
-          minute: "2-digit"
-        });
+        `EFA · ${stop.name || "Radebeul, Hauptstraße"} · ${lineFourCount} Linie-4-Treffer · ` +
+        new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 
       updateDepartureCountdowns();
 
@@ -1082,7 +1063,7 @@
       console.error("EFA-Abfrage Radebeul Hauptstraße:", error);
       status.textContent = "EFA-Abfrage nicht erfolgreich.";
       container.innerHTML =
-        `<div class="muted">Abfahrten konnten nicht geladen werden: ${escapeDepartureText(error.message)} Bitte den offiziellen VVO-Abfahrtsmonitor nutzen.</div>`;
+        `<div class="muted">Abfahrten konnten nicht geladen werden: ${escapeDepartureText(error.message)} Bitte direkt beim VVO prüfen.</div>`;
     }
   }
 
